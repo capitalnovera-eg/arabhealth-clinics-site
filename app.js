@@ -113,7 +113,7 @@
     if (!m) return val(t);
     var h = +m[1], mi = m[2];
     var h12 = h % 12; if (h12 === 0) h12 = 12;
-    var s = h12 + ':' + mi;
+    var s = h12 + (mi === '00' ? '' : ':' + mi);   // 10 AM, not 10:00 AM; 10:30 keeps its minutes
     if (isAr) s = arDigits(s);
     return s + ' ' + (h < 12 ? (isAr ? 'ص' : 'AM') : (isAr ? 'م' : 'PM'));
   }
@@ -123,39 +123,45 @@
     return time(from) + ' – ' + time(to);
   }
 
-  // rows of {day, from, to} -> grouped chips: "السبت – الخميس · ١١:٠٠ ص – ١٠:٠٠ م"
+  // rows of {day, from, to, closed} -> short lines, in the visitor's language:
+  //   all seven days alike  -> "Daily · 10 AM – 11 PM" / "يومياً · ١٠ ص – ١١ م"
+  //   consecutive days alike -> one range, never a list of seven
+  //   a closed day           -> "Closed Friday" / "الجمعة مغلق"
   function groups(rows, conv) {
-    var byKey = {}, order = [];
-    rows.forEach(function (r) {
+    var map = {}, order = [];
+    (rows || []).forEach(function (r) {
       if (!r) return;
       var i = dayIndex(r.day !== undefined ? r.day : r.weekday, conv);
-      var s = span(r.from, r.to);
-      if (i === null && !s) return;
-      var key = s;
-      if (!byKey[key]) { byKey[key] = { days: [], text: s }; order.push(key); }
-      if (i !== null && byKey[key].days.indexOf(i) === -1) byKey[key].days.push(i);
+      var closed = (r.closed === true) || (!val(r.from) && !val(r.to));
+      var txt = closed ? '' : span(r.from, r.to);
+      if (i === null && !txt) return;
+      var key = closed ? 'closed' : txt;
+      if (!map[key]) { map[key] = { days: [], text: txt, closed: closed }; order.push(key); }
+      if (i !== null && map[key].days.indexOf(i) === -1) map[key].days.push(i);
     });
     var out = order.map(function (k) {
-      var g = byKey[k];
-      // Arabic week starts Sunday, English Monday
+      var g = map[k];
       g.days.sort(function (a, b) {
         var oa = isAr ? a : ((a + 6) % 7), ob = isAr ? b : ((b + 6) % 7);
         return oa - ob;
       });
-      var label = '';
-      if (g.days.length) {
+      var label = '', names = '';
+      if (g.days.length === 7) {
+        label = g.closed ? (isAr ? 'مغلق يومياً' : 'Closed every day') : (isAr ? 'يومياً' : 'Daily');
+      } else if (g.days.length) {
         var runs = [], start = g.days[0], prev = g.days[0];
         for (var j = 1; j < g.days.length; j++) {
           if (g.days[j] === prev + 1) { prev = g.days[j]; continue; }
           runs.push([start, prev]); start = prev = g.days[j];
         }
         runs.push([start, prev]);
-        label = runs.map(function (r) {
+        names = runs.map(function (r) {
           return r[0] === r[1] ? dayName(r[0]) : dayName(r[0]) + ' – ' + dayName(r[1]);
         }).join(isAr ? '، ' : ', ');
+        label = g.closed ? (isAr ? names + ' مغلق' : 'Closed ' + names) : names;
       }
       var firstIdx = g.days.length ? (isAr ? g.days[0] : ((g.days[0] + 6) % 7)) : 99;
-      return { label: label, text: g.text, first: firstIdx };
+      return { label: label, text: g.closed ? '' : g.text, first: firstIdx };
     }).sort(function (a, b) { return a.first - b.first; });
     return out;
   }
