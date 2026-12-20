@@ -232,6 +232,9 @@
     return [out];
   }
 
+  // a bio arrives as a string from the system and as a string in the published snapshot;
+  // older copies held a list of paragraphs. Accept all three.
+  function bioText(v) { return Array.isArray(v) ? v.join('\n\n') : val(v); }
   // doctors, with the published doctor standing in only while the system has none
   function doctorsWithFallback(data) {
     var list = doctorsOf(data);
@@ -242,7 +245,7 @@
         name_ar: d.name_ar, name_en: d.name_en,
         title_ar: d.title_ar, title_en: d.title_en,
         specialty_ar: d.specialty_ar, specialty_en: d.specialty_en,
-        bio_ar: (d.bio_ar || []).join('\n\n'), bio_en: (d.bio_en || []).join('\n\n')
+        bio_ar: bioText(d.bio_ar), bio_en: bioText(d.bio_en)
       };
     });
   }
