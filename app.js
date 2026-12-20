@@ -37,9 +37,15 @@
     }
   }
   prefillPublished();
-  var TTL = 10 * 60 * 1000;
+  // How long a cached copy counts as current. Short on purpose: a doctor published in the
+  // system has to appear on an ordinary refresh, not after the visitor clears their cache.
+  var TTL = 60 * 1000;
   var STALE = 24 * 60 * 60 * 1000;
   var CACHE_KEY = 'ah-directory-v1';
+  // True when the system could not be reached and a cached copy is standing in.
+  var OFFLINE = false;
+  // True when the copy just painted came from the cache rather than the system.
+  var FROM_CACHE = false;
   var DAYS_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   var DAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
@@ -72,24 +78,38 @@
   function writeCache(data) {
     try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: data })); } catch (e) {}
   }
-  function load() {
-    var fresh = readCache(TTL);
-    if (fresh) return Promise.resolve(fresh);
-    return fetch(ENDPOINT, { headers: { Accept: 'application/json' }, mode: 'cors' })
+  function fetchLive() {
+    return fetch(ENDPOINT, { headers: { Accept: 'application/json' }, mode: 'cors', cache: 'no-store' })
       .then(function (r) {
         if (!r.ok) throw new Error('http ' + r.status);
         return r.json();
       })
       .then(function (d) {
         if (!d || typeof d !== 'object') throw new Error('bad body');
+        return d;
+      });
+  }
+  function load() {
+    var fresh = readCache(TTL);
+    if (fresh) { FROM_CACHE = true; return Promise.resolve(fresh); }
+    FROM_CACHE = false;
+    return fetchLive()
+      .then(function (d) {
         writeCache(d);
+        OFFLINE = false;
         return d;
       })
       .catch(function (err) {
         var stale = readCache(STALE);
-        if (stale) return stale;
+        if (stale) { OFFLINE = true; return stale; }
         throw err;
       });
+  }
+  // What the page draws, as a value that changes when the system publishes something new.
+  function snapshotId(d) {
+    var ids = (Array.isArray(d.doctors) ? d.doctors : []).map(function (x) { return val(x.id); }).join(',');
+    return [val(d.updated_at), ids, (Array.isArray(d.specialties) ? d.specialties.length : 0),
+      (Array.isArray(d.branches) ? d.branches.length : 0)].join('|');
   }
 
   function dayIndex(d, conv) {
@@ -240,13 +260,16 @@
     var list = doctorsOf(data);
     if (list.length || !PUBS || !PUBS.doctors || !PUBS.doctors.length) return list;
     return PUBS.doctors.map(function (d, i) {
-      return {
-        id: 'published-' + i,
-        name_ar: d.name_ar, name_en: d.name_en,
-        title_ar: d.title_ar, title_en: d.title_en,
-        specialty_ar: d.specialty_ar, specialty_en: d.specialty_en,
-        bio_ar: bioText(d.bio_ar), bio_en: bioText(d.bio_en)
-      };
+      // Carry the whole published record through, not only the name: the photo, the degree,
+      // the clinic days and the branch are all in the snapshot and a card without them looks
+      // half-built when the system is unreachable.
+      var o = {};
+      for (var k in d) { if (Object.prototype.hasOwnProperty.call(d, k)) o[k] = d[k]; }
+      if (o.id === undefined || o.id === null || o.id === '') o.id = 'published-' + i;
+      if (!val(o.name)) o.name = val(d.name_ar) || val(d.name_en);
+      o.bio_ar = bioText(d.bio_ar);
+      o.bio_en = bioText(d.bio_en);
+      return o;
     });
   }
 
@@ -340,7 +363,10 @@
     // The system is the only source for who is on: a doctor it no longer lists is never shown,
     // and the last published copy stands in only when the system could not be reached at all.
     var live = doctorsOf(data);
-    var list = live.length ? live : [];
+    // A doctor the system no longer lists is never shown. The published copy stands in only
+    // when the system itself could not be reached, so the page does not claim the list is
+    // being updated when the truth is that the request failed.
+    var list = live.length ? live : (OFFLINE ? doctorsWithFallback(data) : []);
     if (!list.length) {
       host.appendChild(stateBox('empty', isAr
         ? 'الأطباء قيد التحديث.'
@@ -662,7 +688,7 @@
     for (var r = 0; r < regions.length; r++) {
       regions[r].appendChild(el('p', 'state loading', isAr ? 'جارٍ التحميل…' : 'Loading…'));
     }
-    load().then(function (data) {
+    var paint = function (data) {
       conv = convention(data);
       for (var i = 0; i < regions.length; i++) {
         var host = regions[i];
@@ -674,6 +700,17 @@
       fillFacts(data, conv);
       fillBookForm(data, conv);
       renderSpecialties(data);
+    };
+    load().then(function (data) {
+      paint(data);
+      // A cached copy is painted at once, and the system is asked again in the background:
+      // when it has published something new the page repaints itself without a reload.
+      if (!FROM_CACHE) return;
+      fetchLive().then(function (live) {
+        writeCache(live);
+        OFFLINE = false;
+        if (snapshotId(live) !== snapshotId(data)) paint(live);
+      }).catch(function () {});
     }).catch(function () {
       var msg = isAr
         ? 'تعذّر عرض القائمة الآن. اتصل بنا على 01040026961 أو أرسل طلب موعد وسيتواصل معك فريق الاستقبال.'
