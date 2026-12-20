@@ -118,7 +118,7 @@
     var h12 = h % 12; if (h12 === 0) h12 = 12;
     var s = h12 + (mi === '00' ? '' : ':' + mi);   // 10 AM, not 10:00 AM; 10:30 keeps its minutes
     if (isAr) s = arDigits(s);
-    return s + ' ' + (h < 12 ? (isAr ? 'ص' : 'AM') : (isAr ? 'م' : 'PM'));
+    return s + ' ' + (h < 12 ? (isAr ? 'صباحاً' : 'AM') : (isAr ? 'مساءً' : 'PM'));
   }
   function span(from, to) {
     if (!val(from) && !val(to)) return '';
@@ -771,21 +771,11 @@
     });
     body.appendChild(branchBox);
 
-    // days and hours
+    // the days are offered once, as the choices below, not listed twice
     var hours = Array.isArray(doc.hours) ? doc.hours.filter(function (r) { return r && !r.closed && val(r.from); }) : [];
     var allHours = (Array.isArray(doc.schedule) && doc.schedule.length) ? doc.schedule : (Array.isArray(doc.hours) ? doc.hours : []);
-    body.appendChild(el('div', 'modal-k', isAr ? 'أيام العيادة' : 'Clinic days'));
     var openRows = dayRows(allHours, conv);
-    if (openRows.length) {
-      var chipsBox = el('div', 'chips sched days');
-      openRows.forEach(function (g) {
-        var c = el('span', 'chip');
-        if (g.label) c.appendChild(el('b', null, g.label));
-        if (g.text) c.appendChild(el('span', null, g.text));
-        chipsBox.appendChild(c);
-      });
-      body.appendChild(chipsBox);
-    } else {
+    if (!openRows.length) {
       body.appendChild(el('p', 'modal-note', isAr
         ? 'لم تُحدَّد أيام عيادة لهذا الطبيب بعد. أرسل طلبك وسيتواصل معك فريق الاستقبال لتحديد الموعد.'
         : 'Clinic days have not been set for this doctor yet. Send your request and our reception team will agree a time with you.'));
