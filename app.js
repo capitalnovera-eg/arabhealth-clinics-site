@@ -271,7 +271,7 @@
     list.forEach(function (g) {
       var c = el('span', 'chip');
       if (g.label) c.appendChild(el('b', null, g.label));
-      if (g.text) c.appendChild(el('span', null, (g.label ? ' · ' : '') + g.text));
+      if (g.text) c.appendChild(el('span', null, g.text));
       wrap.appendChild(c);
     });
     return wrap;
@@ -700,7 +700,7 @@
 
     // days and hours
     var hours = Array.isArray(doc.hours) ? doc.hours.filter(function (r) { return r && !r.closed && val(r.from); }) : [];
-    var allHours = Array.isArray(doc.hours) ? doc.hours : [];
+    var allHours = (Array.isArray(doc.schedule) && doc.schedule.length) ? doc.schedule : (Array.isArray(doc.hours) ? doc.hours : []);
     body.appendChild(el('div', 'modal-k', isAr ? 'أيام العيادة' : 'Clinic days'));
     var openRows = dayRows(allHours, conv);
     if (openRows.length) {
@@ -708,7 +708,7 @@
       openRows.forEach(function (g) {
         var c = el('span', 'chip');
         if (g.label) c.appendChild(el('b', null, g.label));
-        if (g.text) c.appendChild(el('span', null, (g.label ? ' · ' : '') + g.text));
+        if (g.text) c.appendChild(el('span', null, g.text));
         chipsBox.appendChild(c);
       });
       body.appendChild(chipsBox);
