@@ -271,3 +271,8 @@ footer a:hover{color:#fff}
   .modal-body{padding:14px 16px 18px}
   .modal-info h2{font-size:17px}
 }
+
+/* a contact entry that is itself the link (the Facebook page) */
+.contact-link{display:block;text-decoration:none}
+.contact-link .k{color:#233F99;font-weight:700}
+.contact-link:hover .k{text-decoration:underline}
