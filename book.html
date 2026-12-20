@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>احجز موعدك | عيادات أراب هيلث التخصصية</title>
+<meta name="description" content="أرسل طلب موعد ويصلك تأكيد من فريق الاستقبال على رقم الموبايل.">
+<meta name="theme-color" content="#233F99">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap row">
+    <a class="brand" href="index.html" aria-label="عيادات أراب هيلث التخصصية">
+      <img src="logo.png" alt="عيادات أراب هيلث التخصصية">
+    </a>
+    <nav class="nav" id="site-nav" aria-label="الرئيسية"><a href="index.html">الرئيسية</a><a href="specialties.html">التخصصات</a><a href="doctors.html">الأطباء</a><a href="book.html" aria-current="page">احجز موعد</a><a href="contact.html">تواصل معنا</a></nav>
+    <div class="actions">
+      <a class="lang" href="en-book.html">English</a>
+      <a class="btn btn-primary" href="book.html">احجز موعدك</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</header>
+<main>
+<section class="section"><div class="wrap">
+  <div class="section-head"><h2>احجز موعدك</h2><p class="lead">أرسل طلب موعد ويصلك تأكيد من فريق الاستقبال على رقم الموبايل.</p></div>
+  <div class="form-card">
+    <form id="booking-form" data-endpoint="https://clinics.arabhealthmedical.com/api/public/appointment-requests" novalidate>
+      <div class="form-grid">
+        <div class="field"><label for="name">الاسم بالكامل <span class="req">*</span></label>
+          <input id="name" name="name" type="text" required autocomplete="name"></div>
+        <div class="field"><label for="phone">رقم الموبايل <span class="req">*</span></label>
+          <input id="phone" name="phone" type="tel" required inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01040026961">
+          <span class="hint">مثال: 01040026961</span></div>
+        <div class="field"><label for="specialty">التخصص</label>
+          <select id="specialty" name="specialty"><option value="">غير محدد</option><option value="الباطنة العامة">الباطنة العامة</option><option value="القلب والأوعية الدموية">القلب والأوعية الدموية</option><option value="الأطفال وحديثي الولادة">الأطفال وحديثي الولادة</option><option value="النساء والتوليد">النساء والتوليد</option><option value="العظام والمفاصل">العظام والمفاصل</option><option value="الجراحة العامة">الجراحة العامة</option><option value="الجلدية والتجميل">الجلدية والتجميل</option><option value="طب وجراحة الأسنان">طب وجراحة الأسنان</option><option value="طب وجراحة العيون">طب وجراحة العيون</option><option value="الأنف والأذن والحنجرة">الأنف والأذن والحنجرة</option><option value="المخ والأعصاب">المخ والأعصاب</option><option value="المسالك البولية">المسالك البولية</option><option value="الجهاز الهضمي والكبد">الجهاز الهضمي والكبد</option><option value="الأمراض الصدرية">الأمراض الصدرية</option><option value="الغدد الصماء والسكري">الغدد الصماء والسكري</option><option value="الروماتيزم والمناعة">الروماتيزم والمناعة</option><option value="التغذية العلاجية">التغذية العلاجية</option><option value="الطب النفسي">الطب النفسي</option><option value="طب الأسرة">طب الأسرة</option></select></div>
+        <div class="field"><label for="branch">الفرع</label>
+          <input id="branch" name="branch" type="text" value="عيادات أراب هيلث التخصصية — المعادي" readonly></div>
+        <div class="field"><label for="day">اليوم المفضل (اختياري)</label>
+          <input id="day" name="day" type="date"></div>
+        <div class="field"><label for="slot">الوقت المفضل (اختياري)</label>
+          <select id="slot" name="slot"><option value="">غير محدد</option>
+            <option value="صباحًا (١١ – ٤)">صباحًا (١١ – ٤)</option>
+            <option value="مساءً (٤ – ١٠)">مساءً (٤ – ١٠)</option></select></div>
+        <div class="field full"><label for="message">ملاحظات (اختياري)</label>
+          <textarea id="message" name="message"></textarea></div>
+      </div>
+      <div class="form-foot">
+        <p class="hint">بإرسال الطلب توافق على أن يتواصل معك فريق الاستقبال على رقم الموبايل المُدخل لتأكيد الموعد.</p>
+        <button class="btn btn-primary" type="submit">إرسال طلب الموعد</button>
+      </div>
+      <div class="result" id="result-ok" role="status"></div>
+      <div class="result" id="result-err" role="alert"></div>
+    </form>
+  </div>
+  <div class="notice" style="margin-top:22px"><div>في حالات الطوارئ الطبية اتصل بخدمات الطوارئ فورًا. لا تستخدم هذا النموذج للحالات الطارئة أو المهددة للحياة.</div></div>
+</div></section>
+<script>
+(function(){
+  var p = new URLSearchParams(location.search).get('specialty');
+  if (p) { var s = document.getElementById('specialty'); if (s) { for (var i=0;i<s.options.length;i++) { if (s.options[i].value === p) { s.selectedIndex = i; break; } } } }
+})();
+</script>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="logo.png" alt="عيادات أراب هيلث التخصصية">
+        <p>عيادات تخصصية تابعة لمجمع أراب هيلث الطبي في المعادي، القاهرة.</p>
+      </div>
+      <div>
+        <h4>الرئيسية</h4>
+        <ul class="foot-list"><li><a href="index.html">الرئيسية</a></li><li><a href="specialties.html">التخصصات</a></li><li><a href="doctors.html">الأطباء</a></li><li><a href="book.html">احجز موعد</a></li><li><a href="contact.html">تواصل معنا</a></li><li><a href="https://www.arabhealthmedical.com/">مجمع أراب هيلث الطبي</a></li></ul>
+      </div>
+      <div>
+        <h4>تواصل معنا</h4>
+        <ul class="foot-list">
+          <li>تقاطع شارع ١٥٤ مع شارع ١٠٥، المعادي، القاهرة</li>
+          <li><a href="tel:01040026961" dir="ltr">٠١٠٤٠٠٢٦٩٦١</a></li>
+          <li><a href="mailto:info@arabhealthmedical.com" dir="ltr">info@arabhealthmedical.com</a></li>
+          <li>١١ صباحًا – ١٠ مساءً</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 عيادات أراب هيلث التخصصية. جميع الحقوق محفوظة.</span>
+      <span><a href="https://facebook.com/arabhealthhub" rel="noopener">facebook.com/arabhealthhub</a></span>
+    </div>
+  </div>
+  <script src="app.js" defer></script>
+</footer>
+</body>
+</html>

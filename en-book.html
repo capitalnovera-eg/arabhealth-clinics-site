@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book an appointment | Arab Health Specialized Clinics</title>
+<meta name="description" content="Send an appointment request and reception will confirm with you on your mobile number.">
+<meta name="theme-color" content="#233F99">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap row">
+    <a class="brand" href="index.html" aria-label="Arab Health Specialized Clinics">
+      <img src="logo.png" alt="Arab Health Specialized Clinics">
+    </a>
+    <nav class="nav" id="site-nav" aria-label="Home"><a href="en.html">Home</a><a href="en-specialties.html">Specialties</a><a href="en-doctors.html">Doctors</a><a href="en-book.html" aria-current="page">Book</a><a href="en-contact.html">Contact</a></nav>
+    <div class="actions">
+      <a class="lang" href="book.html">العربية</a>
+      <a class="btn btn-primary" href="book.html">Book an appointment</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</header>
+<main>
+<section class="section"><div class="wrap">
+  <div class="section-head"><h2>Book an appointment</h2><p class="lead">Send an appointment request and reception will confirm with you on your mobile number.</p></div>
+  <div class="form-card">
+    <form id="booking-form" data-endpoint="https://clinics.arabhealthmedical.com/api/public/appointment-requests" novalidate>
+      <div class="form-grid">
+        <div class="field"><label for="name">Full name <span class="req">*</span></label>
+          <input id="name" name="name" type="text" required autocomplete="name"></div>
+        <div class="field"><label for="phone">Mobile number <span class="req">*</span></label>
+          <input id="phone" name="phone" type="tel" required inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01040026961">
+          <span class="hint">Example: 01040026961</span></div>
+        <div class="field"><label for="specialty">Specialty</label>
+          <select id="specialty" name="specialty"><option value="">Not specified</option><option value="Internal Medicine">Internal Medicine</option><option value="Cardiology">Cardiology</option><option value="Pediatrics">Pediatrics</option><option value="Obstetrics and Gynecology">Obstetrics and Gynecology</option><option value="Orthopedics">Orthopedics</option><option value="General Surgery">General Surgery</option><option value="Dermatology">Dermatology</option><option value="Dentistry">Dentistry</option><option value="Ophthalmology">Ophthalmology</option><option value="ENT">ENT</option><option value="Neurology">Neurology</option><option value="Urology">Urology</option><option value="Gastroenterology">Gastroenterology</option><option value="Pulmonology">Pulmonology</option><option value="Endocrinology and Diabetes">Endocrinology and Diabetes</option><option value="Rheumatology">Rheumatology</option><option value="Clinical Nutrition">Clinical Nutrition</option><option value="Psychiatry">Psychiatry</option><option value="Family Medicine">Family Medicine</option></select></div>
+        <div class="field"><label for="branch">Branch</label>
+          <input id="branch" name="branch" type="text" value="Arab Health Specialized Clinics — Maadi" readonly></div>
+        <div class="field"><label for="day">Preferred day (optional)</label>
+          <input id="day" name="day" type="date"></div>
+        <div class="field"><label for="slot">Preferred time (optional)</label>
+          <select id="slot" name="slot"><option value="">Not specified</option>
+            <option value="Morning (11 – 4)">Morning (11 – 4)</option>
+            <option value="Evening (4 – 10)">Evening (4 – 10)</option></select></div>
+        <div class="field full"><label for="message">Notes (optional)</label>
+          <textarea id="message" name="message"></textarea></div>
+      </div>
+      <div class="form-foot">
+        <p class="hint">By sending this request you agree that our reception team may contact you on the mobile number you entered to confirm the appointment.</p>
+        <button class="btn btn-primary" type="submit">Send appointment request</button>
+      </div>
+      <div class="result" id="result-ok" role="status"></div>
+      <div class="result" id="result-err" role="alert"></div>
+    </form>
+  </div>
+  <div class="notice" style="margin-top:22px"><div>For medical emergencies call emergency services immediately. Do not use this form for urgent or life-threatening cases.</div></div>
+</div></section>
+<script>
+(function(){
+  var p = new URLSearchParams(location.search).get('specialty');
+  if (p) { var s = document.getElementById('specialty'); if (s) { for (var i=0;i<s.options.length;i++) { if (s.options[i].value === p) { s.selectedIndex = i; break; } } } }
+})();
+</script>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="logo.png" alt="Arab Health Specialized Clinics">
+        <p>Specialized clinics of Arab Health Medical Hub in Maadi, Cairo.</p>
+      </div>
+      <div>
+        <h4>Home</h4>
+        <ul class="foot-list"><li><a href="en.html">Home</a></li><li><a href="en-specialties.html">Specialties</a></li><li><a href="en-doctors.html">Doctors</a></li><li><a href="en-book.html">Book</a></li><li><a href="en-contact.html">Contact</a></li><li><a href="https://www.arabhealthmedical.com/">Arab Health Medical Hub</a></li></ul>
+      </div>
+      <div>
+        <h4>Contact us</h4>
+        <ul class="foot-list">
+          <li>Intersection of Street 154 and Street 105, Maadi, Cairo</li>
+          <li><a href="tel:01040026961" dir="ltr">01040026961</a></li>
+          <li><a href="mailto:info@arabhealthmedical.com" dir="ltr">info@arabhealthmedical.com</a></li>
+          <li>11:00 AM – 10:00 PM</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Arab Health Specialized Clinics. All rights reserved.</span>
+      <span><a href="https://facebook.com/arabhealthhub" rel="noopener">facebook.com/arabhealthhub</a></span>
+    </div>
+  </div>
+  <script src="app.js" defer></script>
+</footer>
+</body>
+</html>
