@@ -219,3 +219,23 @@ footer a:hover{color:#fff}
 .doc-bio p:last-child{margin-bottom:0}
 .doc-grid{align-items:start}
 .branch-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+
+/* ---------- narrow header: keep one row, short CTA label ---------- */
+.topbar .btn .lbl-short{display:none}
+@media (max-width:760px){
+  .topbar .row{flex-wrap:nowrap;gap:10px;min-width:0}
+  .topbar .actions{gap:8px;min-width:0}
+  .topbar .btn{padding:9px 12px;font-size:14px;white-space:nowrap}
+  .topbar .btn .lbl-full{display:none}
+  .topbar .btn .lbl-short{display:inline}
+  .topbar .brand img{height:32px}
+  .topbar .lang{padding:5px 9px;font-size:13px}
+}
+@media (max-width:760px){
+  .topbar .row{flex-wrap:nowrap;gap:8px;min-width:0}
+  .topbar .actions{gap:6px;min-width:0}
+  .topbar .btn{padding:8px 10px;font-size:13.5px;white-space:nowrap}
+  .topbar .brand img{height:30px}
+  .topbar .lang{padding:4px 8px;font-size:12.5px}
+  .menu-toggle{width:36px;height:36px;font-size:18px}
+}
