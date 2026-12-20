@@ -41,7 +41,10 @@
   // system has to appear on an ordinary refresh, not after the visitor clears their cache.
   var TTL = 60 * 1000;
   var STALE = 24 * 60 * 60 * 1000;
-  var CACHE_KEY = 'ah-directory-v1';
+  // v2: the old key is ignored on purpose, so a browser that cached an empty directory
+  // before a doctor was published fetches the live one on its next ordinary refresh.
+  var CACHE_KEY = 'ah-directory-v2';
+  var OLD_CACHE_KEYS = ['ah-directory-v1'];
   // True when the system could not be reached and a cached copy is standing in.
   var OFFLINE = false;
   // True when the copy just painted came from the cache rather than the system.
@@ -66,6 +69,9 @@
   function pick(ar, en) { return (!isAr && val(en)) ? en : ar; }
   function str(o, a, b) { return pick(val(o[a]), b ? val(o[b]) : ''); }
 
+  (function dropOldCaches() {
+    try { OLD_CACHE_KEYS.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+  })();
   function readCache(maxAge) {
     try {
       var raw = localStorage.getItem(CACHE_KEY);
