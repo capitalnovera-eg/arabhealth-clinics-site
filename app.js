@@ -980,7 +980,9 @@
 
       // on open, ask the system which of the doctor's days actually have a free slot
       if (AVAIL) {
-        fetchAvail({ doctor_id: doc.id, week: 1 }).then(function (payload) {
+        var now0 = new Date();
+        var today0 = now0.getFullYear() + '-' + pad2(now0.getMonth() + 1) + '-' + pad2(now0.getDate());
+        fetchAvail({ doctor_id: doc.id, week: today0 }).then(function (payload) {
           var days = pickDays(payload);
           if (!days) return;
           dayButtons.forEach(function (b) {
