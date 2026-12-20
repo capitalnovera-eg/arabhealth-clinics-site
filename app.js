@@ -252,11 +252,9 @@
     });
     var order = [0, 1, 2, 3, 4, 5, 6];
     if (!isAr) order = [1, 2, 3, 4, 5, 6, 0];
-    return order.map(function (i) {
+    return order.filter(function (i) { return byDay[i] && !byDay[i].closed; }).map(function (i) {
       var d = byDay[i];
-      var name = d ? d.name : dayName(i);
-      if (!d || d.closed) return { label: name, text: isAr ? 'مغلق' : 'Closed', closed: true };
-      return { label: name, text: time(d.from) + ' – ' + time(d.to), closed: false };
+      return { label: d.name, text: time(d.from) + ' – ' + time(d.to), closed: false };
     });
   }
 
@@ -355,9 +353,11 @@
       if (!bName) bName = pick(val(x.branch_ar) || val(x.branch), val(x.branch_en));
 
       var sched = doctorDayRows(x, conv);
+      card.appendChild(el('div', 'doc-k', isAr ? 'أيام العيادة' : 'Clinic days'));
       if (sched.length) {
-        card.appendChild(el('div', 'doc-k', isAr ? 'أيام العيادة' : 'Clinic days'));
         card.appendChild(chips(sched, 'chips sched days'));
+      } else {
+        card.appendChild(el('p', 'modal-note', isAr ? 'لم تُحدَّد أيام العيادة بعد.' : 'Clinic days have not been set yet.'));
       }
       if (bName) {
         var line = el('div', 'doc-branch');
@@ -668,9 +668,10 @@
     var hours = Array.isArray(doc.hours) ? doc.hours.filter(function (r) { return r && !r.closed && val(r.from); }) : [];
     var allHours = Array.isArray(doc.hours) ? doc.hours : [];
     body.appendChild(el('div', 'modal-k', isAr ? 'أيام العيادة' : 'Clinic days'));
-    if (allHours.length) {
+    var openRows = dayRows(allHours, conv);
+    if (openRows.length) {
       var chipsBox = el('div', 'chips sched days');
-      dayRows(allHours, conv).forEach(function (g) {
+      openRows.forEach(function (g) {
         var c = el('span', 'chip');
         if (g.label) c.appendChild(el('b', null, g.label));
         if (g.text) c.appendChild(el('span', null, (g.label ? ' · ' : '') + g.text));
