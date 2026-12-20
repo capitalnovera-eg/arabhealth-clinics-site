@@ -239,3 +239,9 @@ footer a:hover{color:#fff}
   .topbar .lang{padding:4px 8px;font-size:12.5px}
   .menu-toggle{width:36px;height:36px;font-size:18px}
 }
+
+/* ---------- footer social icons ---------- */
+.social{display:flex;align-items:center;gap:10px}
+.social .soc{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;line-height:0;transition:background .15s ease}
+.social .soc:hover,.social .soc:focus-visible{background:rgba(255,255,255,.24);color:#fff;text-decoration:none}
+.social .soc svg{width:18px;height:18px;display:block;fill:currentColor}
