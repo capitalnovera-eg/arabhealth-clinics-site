@@ -440,6 +440,35 @@
     var params = new URLSearchParams(location.search);
 
     var specs = (Array.isArray(data.specialties) ? data.specialties : []).filter(function (s) { return val(s); });
+    // the booking page's preferred-time list follows the chosen doctor's real schedule
+    var slotSel = form.querySelector('select[name=slot]');
+    var docParam = params.get('doctor');
+    if (slotSel && docParam) {
+      var pool = doctorsOf(data);
+      var match = null;
+      for (var di = 0; di < pool.length; di++) {
+        if (doctorName(pool[di]) === docParam) { match = pool[di]; break; }
+      }
+      var rows = match ? ((Array.isArray(match.schedule) && match.schedule.length) ? match.schedule
+        : (Array.isArray(match.hours) ? match.hours : [])) : [];
+      if (rows.length) {
+        slotSel.textContent = '';
+        var anyOpt = el('option', null, isAr ? 'غير محدد' : 'Not specified');
+        anyOpt.value = '';
+        slotSel.appendChild(anyOpt);
+        rows.forEach(function (r) {
+          if (!r || r.closed || !val(r.from)) return;
+          var i = dayIndex(r.day !== undefined ? r.day : r.weekday, conv);
+          var nm = (isAr ? (val(r.day_ar) || val(r.day_en)) : (val(r.day_en) || val(r.day_ar))) || dayName(i);
+          slotsBetween(r.from, r.to, 20).forEach(function (t) {
+            var o = el('option', null, nm + ' · ' + time(t));
+            o.value = nm + ' ' + t;
+            slotSel.appendChild(o);
+          });
+        });
+      }
+    }
+
     var sel = form.querySelector('select[name=specialty]');
     if (sel && specs.length) {
       sel.textContent = '';
@@ -608,11 +637,12 @@
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
-  function slotsBetween(from, to) {
+  function slotsBetween(from, to, step) {
     var a = /^(\d{1,2}):(\d{2})/.exec(val(from)), b = /^(\d{1,2}):(\d{2})/.exec(val(to));
     if (!a || !b) return [];
+    var gap = step || 30;
     var out = [], t = (+a[1]) * 60 + (+a[2]), end = (+b[1]) * 60 + (+b[2]);
-    while (t + 30 <= end) { out.push(pad2(Math.floor(t / 60)) + ':' + pad2(t % 60)); t += 30; }
+    while (t + gap <= end) { out.push(pad2(Math.floor(t / 60)) + ':' + pad2(t % 60)); t += gap; }
     return out;
   }
 
@@ -708,9 +738,10 @@
     });
     if (mine.length > 1) form.appendChild(field(isAr ? 'الفرع' : 'Branch', branchSel));
 
-    // days as visible options: one at a time, closed days shown disabled
+    // days as visible options: one at a time, taken from the system's own schedule when it has one
+    var schedRows = (Array.isArray(doc.schedule) && doc.schedule.length) ? doc.schedule : allHours;
     var openDays = [];
-    allHours.forEach(function (r) {
+    schedRows.forEach(function (r) {
       if (!r || r.closed || !val(r.from)) return;
       var i = dayIndex(r.day !== undefined ? r.day : r.weekday, conv);
       var nm = isAr ? (val(r.day_ar) || val(r.day_en)) : (val(r.day_en) || val(r.day_ar));
@@ -723,7 +754,7 @@
     var dayBox = el('div', 'options');
     var dayButtons = [];
     if (openDays.length) {
-      dayRows(allHours, conv).forEach(function (row) {
+      dayRows(schedRows, conv).forEach(function (row) {
         var b = el('button', 'opt' + (row.closed ? ' off' : ''));
         b.type = 'button';
         b.appendChild(el('b', null, row.label));
@@ -760,7 +791,7 @@
         timeBox.textContent = '';
         chosenSlot = '';
         if (!chosenDay) return;
-        var times = slotsBetween(chosenDay.from, chosenDay.to);
+        var times = slotsBetween(chosenDay.from, chosenDay.to, 20);   // the system books in 20-minute slots
         if (!times.length) { timeField.style.display = 'none'; return; }
         timeField.style.display = '';
 
