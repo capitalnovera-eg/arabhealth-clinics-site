@@ -281,22 +281,22 @@ footer a:hover{color:#fff}
 /* clinic days, one per item, side by side and wrapping */
 .chips.days{display:flex;flex-wrap:wrap;gap:8px}
 .chips.days .chip{flex:0 0 auto}
-.chips.days .chip{flex-direction:column;align-items:flex-start;gap:0;padding:8px 14px}
-.chips.days .chip b{display:block;font-size:15px;color:#33405C}
-.chips.days .chip span{display:block;font-size:13.5px;color:#5A6785;margin-top:3px}
+.chips.days .chip{flex-direction:column;align-items:flex-start;gap:0;padding:14px 18px;border-radius:10px;min-width:104px}
+.chips.days .chip b{display:block;font-size:19px;color:#16265C;font-weight:700}
+.chips.days .chip span{display:block;font-size:16px;color:#33405C;margin-top:5px}
 @media (max-width:480px){.chips.days .chip{flex:1 1 calc(50% - 8px);min-width:0}}
 
 /* day and time choices: visible options, one at a time */
 .options{display:flex;flex-wrap:wrap;gap:8px}
 .opt{display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:11px 14px;border:1px solid #D6DCEE;border-radius:10px;background:#fff;color:#16265C;font:inherit;font-size:15px;cursor:pointer;min-width:88px}
-.opt b{font-size:15px;font-weight:700}
-.opt span{font-size:13.5px;color:#5A6785}
+.opt b{font-size:16px;font-weight:700}
+.opt span{font-size:14px;color:#5A6785}
 .opt:hover{border-color:#233F99}
 .opt[aria-pressed="true"]{background:#233F99;border-color:#233F99;color:#fff}
 .opt[aria-pressed="true"] span{color:#E6EAF6}
 .opt.off{opacity:.55;cursor:not-allowed;background:#F4F6FC}
 .opt.off b{color:#5A6785}
-@media (max-width:480px){.opt{flex:1 1 calc(33% - 8px);min-width:0;padding:10px 6px}.chips.days .chip{padding:8px 10px}}
+@media (max-width:480px){.opt{flex:1 1 calc(33% - 8px);min-width:0;padding:10px 6px}.chips.days .chip{padding:12px 12px;min-width:0}.chips.days .chip b{font-size:17px}.chips.days .chip span{font-size:15px}}
 
 /* morning / afternoon / evening tabs inside the popup */
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
