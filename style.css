@@ -247,7 +247,8 @@ footer a:hover{color:#fff}
 .social .soc svg{width:18px;height:18px;display:block;fill:currentColor}
 
 /* academic grade beside a doctor's name; absent means no element at all */
-.doc-degree{display:inline-block;margin-inline-start:8px;padding:2px 9px;border-radius:999px;background:#EDF0FB;color:#233F99;font-size:12px;font-weight:700;vertical-align:middle;white-space:nowrap}
+.doc-tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.doc-degree{display:inline-block;padding:4px 12px;border-radius:999px;background:#E3E9FA;color:#233F99;font-size:14px;font-weight:700;white-space:nowrap}
 
 /* booking popup over the doctors list */
 .modal{position:fixed;inset:0;background:rgba(16,24,48,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:80;overflow:auto}

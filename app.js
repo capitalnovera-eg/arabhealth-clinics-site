@@ -323,14 +323,15 @@
       var head = el('div', 'doc-head');
       addPhoto(head, val(x.photo) || val(x.photo_url) || val(x.image), doctorName(x), 'doc-photo');
       var info = el('div', 'doc-info');
-      var h3 = el('h3', null, doctorName(x));
-      var deg = doctorDegree(x);
-      if (deg) h3.appendChild(el('span', 'doc-degree', deg));
-      info.appendChild(h3);
-      var t = doctorTitle(x);
-      if (t) info.appendChild(el('div', 'role', t));
+      info.appendChild(el('h3', null, doctorName(x)));
       var spec = doctorSpec(x);
-      if (spec) info.appendChild(el('span', 'badge', spec));
+      var deg = doctorDegree(x);
+      if (spec || deg) {
+        var tags = el('div', 'doc-tags');
+        if (spec) tags.appendChild(el('span', 'badge', spec));
+        if (deg) tags.appendChild(el('span', 'doc-degree', deg));
+        info.appendChild(tags);
+      }
       head.appendChild(info);
       card.appendChild(head);
 
@@ -636,12 +637,15 @@
     var head = el('div', 'modal-head');
     addPhoto(head, val(doc.photo) || val(doc.photo_url) || val(doc.image), doctorName(doc), 'modal-photo');
     var info = el('div', 'modal-info');
-    var h = el('h2', null, doctorName(doc));
-    var deg = doctorDegree(doc);
-    if (deg) h.appendChild(el('span', 'doc-degree', deg));
-    info.appendChild(h);
+    info.appendChild(el('h2', null, doctorName(doc)));
     var spec = doctorSpec(doc);
-    if (spec) info.appendChild(el('span', 'badge', spec));
+    var deg = doctorDegree(doc);
+    if (spec || deg) {
+      var tags = el('div', 'doc-tags');
+      if (spec) tags.appendChild(el('span', 'badge', spec));
+      if (deg) tags.appendChild(el('span', 'doc-degree', deg));
+      info.appendChild(tags);
+    }
     head.appendChild(info);
     var closeBtn = el('button', 'modal-close', '×');
     closeBtn.type = 'button';
