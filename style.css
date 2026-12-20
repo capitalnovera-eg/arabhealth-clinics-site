@@ -184,3 +184,38 @@ footer a:hover{color:#fff}
   .actions .btn{padding:9px 12px;font-size:14px}
   .lang{padding:5px 9px;font-size:13px}
 }
+
+/* ---------- directory: doctors, branches, states (data from the clinic system) ---------- */
+.doc-grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.doc-grid.compact{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.doc-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.doc-head{display:flex;gap:16px;align-items:center}
+.doc-photo{width:64px;height:64px;border-radius:50%;object-fit:cover;border:1px solid var(--primary-line);flex:0 0 auto}
+.doc-card .avatar{width:64px;height:64px;font-size:22px;flex:0 0 auto}
+.doc-info{min-width:0}
+.doc-info h3{font-size:19px;margin-bottom:2px}
+.doc-info .role{font-size:14.5px;color:var(--muted);font-weight:600}
+.doc-info .badge{margin-top:6px}
+.doc-k{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.2px}
+.doc-branch{font-size:14.5px;color:var(--text)}
+.doc-branch .doc-k{display:inline}
+.doc-cta{margin-top:auto;padding-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:2px;background:var(--primary-soft);color:var(--primary-strong);border:1px solid var(--primary-line);border-radius:6px;padding:4px 10px;font-size:14px;line-height:1.6}
+.chip b{font-weight:700}
+.branch-grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.branch-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px}
+.branch-card h3{font-size:19px;margin-bottom:10px}
+.branch-card p{margin:0 0 8px;color:var(--text);font-size:15.5px}
+.branch-k{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.2px;margin:12px 0 6px}
+.branch-card .link-more{margin-top:2px}
+.state{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.state p{margin:0;color:var(--text);font-size:15.5px}
+.state.loading p{color:var(--muted)}
+.state.err{border-color:#F3C7C9;background:#FFF7F7}
+.state-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.state-actions .btn{font-size:15px;padding:9px 16px}
+.doc-bio p{font-size:15px;color:var(--text);margin:0 0 8px}
+.doc-bio p:last-child{margin-bottom:0}
+.doc-grid{align-items:start}
+.branch-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}

@@ -12,7 +12,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-ah-directory="https://portal.arabhealthmedical.com/api/public/directory">
+<script>window.AH_PUBLISHED={"address_ar": "تقاطع شارع ١٥٤ مع شارع ١٠٥، المعادي، القاهرة", "address_en": "Intersection of Street 154 and Street 105, Maadi, Cairo", "hours_ar": "١١ صباحًا – ١٠ مساءً", "hours_en": "11:00 AM – 10:00 PM", "phone": "01040026961", "map_url": "https://www.google.com/maps/search/?api=1&query=%D8%AA%D9%82%D8%A7%D8%B7%D8%B9%20%D8%B4%D8%A7%D8%B1%D8%B9%20154%20%D9%85%D8%B9%20%D8%B4%D8%A7%D8%B1%D8%B9%20105%D8%8C%20%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D8%AF%D9%8A%D8%8C%20%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9", "doctors": [{"name_ar": "ا.د محمد فوزي السوده", "name_en": "ا.د محمد فوزي السوده", "title_ar": "استشاري الأطفال وحديثي الولادة", "title_en": "Consultant, Pediatrics and Neonatology", "specialty_ar": "الأطفال وحديثي الولادة", "specialty_en": "Pediatrics", "bio_ar": ["حاصل على دكتوراه في طب الأطفال وحديثي الولادة، ويتمتع بخبرة مهنية واسعة في الرعاية الصحية للأطفال والممارسة الإكلينيكية والإدارة الطبية.", "شغل عددًا من المناصب القيادية بوزارة الصحة والسكان، أبرزها مساعد وزير الصحة لشؤون التعليم الطبي، ورئيس الهيئة العامة للمستشفيات والمعاهد التعليمية، ورئيس أكاديمية الأميرة فاطمة للتعليم الطبي المهني، إلى جانب خبرته استشاريًا لطب الأطفال بمستشفى السلام الدولي.", "تجمع مسيرته المهنية بين الرعاية الطبية المتخصصة، وتطوير الخدمات الصحية، والتعليم الطبي المستمر، وتأهيل الكوادر الطبية، والارتقاء بمعايير جودة الرعاية الصحية."], "bio_en": ["Holds a doctorate in pediatrics and neonatology, with wide professional experience in children's healthcare, clinical practice and medical administration.", "He has held several leadership positions at the Ministry of Health and Population, most notably Assistant Minister of Health for Medical Education, Chairman of the General Authority for Hospitals and Educational Institutes, and Chairman of Princess Fatma Academy for Professional Medical Education, alongside his work as a pediatrics consultant at Al Salam International Hospital.", "His career brings together specialized medical care, health service development, continuing medical education, training of medical teams, and raising the standards of healthcare quality."]}]};</script>
 <header class="topbar">
   <div class="wrap row">
     <a class="brand" href="index.html" aria-label="Arab Health Specialized Clinics">
@@ -30,7 +31,7 @@
 <section class="section"><div class="wrap">
   <div class="section-head"><h2>Book an appointment</h2><p class="lead">Send an appointment request and reception will confirm with you on your mobile number.</p></div>
   <div class="form-card">
-    <form id="booking-form" data-endpoint="https://clinics.arabhealthmedical.com/api/public/appointment-requests" novalidate>
+    <form id="booking-form" data-endpoint="https://portal.arabhealthmedical.com/api/public/appointment-requests" novalidate>
       <div class="form-grid">
         <div class="field"><label for="name">Full name <span class="req">*</span></label>
           <input id="name" name="name" type="text" required autocomplete="name"></div>
@@ -40,7 +41,7 @@
         <div class="field"><label for="specialty">Specialty</label>
           <select id="specialty" name="specialty"><option value="">Not specified</option><option value="Internal Medicine">Internal Medicine</option><option value="Cardiology">Cardiology</option><option value="Pediatrics">Pediatrics</option><option value="Obstetrics and Gynecology">Obstetrics and Gynecology</option><option value="Orthopedics">Orthopedics</option><option value="General Surgery">General Surgery</option><option value="Dermatology">Dermatology</option><option value="Dentistry">Dentistry</option><option value="Ophthalmology">Ophthalmology</option><option value="ENT">ENT</option><option value="Neurology">Neurology</option><option value="Urology">Urology</option><option value="Gastroenterology">Gastroenterology</option><option value="Pulmonology">Pulmonology</option><option value="Endocrinology and Diabetes">Endocrinology and Diabetes</option><option value="Rheumatology">Rheumatology</option><option value="Clinical Nutrition">Clinical Nutrition</option><option value="Psychiatry">Psychiatry</option><option value="Family Medicine">Family Medicine</option></select></div>
         <div class="field"><label for="branch">Branch</label>
-          <input id="branch" name="branch" type="text" value="Arab Health Specialized Clinics — Maadi" readonly></div>
+          <select id="branch" name="branch"><option value="">Choose a branch</option></select></div>
         <div class="field"><label for="day">Preferred day (optional)</label>
           <input id="day" name="day" type="date"></div>
         <div class="field"><label for="slot">Preferred time (optional)</label>
@@ -60,12 +61,7 @@
   </div>
   <div class="notice" style="margin-top:22px"><div>For medical emergencies call emergency services immediately. Do not use this form for urgent or life-threatening cases.</div></div>
 </div></section>
-<script>
-(function(){
-  var p = new URLSearchParams(location.search).get('specialty');
-  if (p) { var s = document.getElementById('specialty'); if (s) { for (var i=0;i<s.options.length;i++) { if (s.options[i].value === p) { s.selectedIndex = i; break; } } } }
-})();
-</script>
+
 </main>
 <footer>
   <div class="wrap">
@@ -81,10 +77,9 @@
       <div>
         <h4>Contact us</h4>
         <ul class="foot-list">
-          <li>Intersection of Street 154 and Street 105, Maadi, Cairo</li>
           <li><a href="tel:01040026961" dir="ltr">01040026961</a></li>
           <li><a href="mailto:info@arabhealthmedical.com" dir="ltr">info@arabhealthmedical.com</a></li>
-          <li>11:00 AM – 10:00 PM</li>
+          <li><a href="en-contact.html">Branches and opening hours</a></li>
         </ul>
       </div>
     </div>
