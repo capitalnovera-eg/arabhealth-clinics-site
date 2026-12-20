@@ -178,7 +178,15 @@
     });
   }
   function branchName(b) { return pick(val(b.name_ar) || val(b.name), val(b.name_en)); }
-  function branchAddress(b) { return pick(val(b.address_ar) || val(b.address), val(b.address_en)); }
+  // The clinic's English street address for the Maadi branch. The system's branch form can hold
+  // the Arabic address in the English field too, so an English page shows this instead of Arabic.
+  var ADDRESS_EN = 'Intersection of Street 154 and Street 105, Maadi, Cairo';
+  function branchAddress(b) {
+    var ar = val(b.address_ar) || val(b.address);
+    var en = val(b.address_en);
+    if (!isAr && (!en || hasArabic(en))) en = val(PUBS && PUBS.address_en) || ADDRESS_EN;
+    return pick(ar, en);
+  }
   function hoursOf(b, conv) {
     if (Array.isArray(b.hours) && b.hours.length) return groups(b.hours, conv);
     var t = b.hours_text;
@@ -197,7 +205,7 @@
     // The system holds the Arabic address only today, so an English page falls back to the
     // clinic's own published English address rather than printing Arabic to an English reader.
     if (!val(out.address_ar) && !val(out.address)) out.address_ar = PUBS.address_ar;
-    if (!val(out.address_en) || hasArabic(out.address_en)) out.address_en = PUBS.address_en;
+    if (!val(out.address_en) || hasArabic(out.address_en)) out.address_en = val(PUBS.address_en) || ADDRESS_EN;
     if (!val(out.phone)) out.phone = PUBS.phone;
     var hasHours = (Array.isArray(out.hours) && out.hours.length) ||
       (out.hours_text && typeof out.hours_text === 'object' && (val(out.hours_text.ar) || val(out.hours_text.en))) ||
