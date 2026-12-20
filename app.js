@@ -883,27 +883,50 @@
 
     var dayBox = el('div', 'options');
     var dayButtons = [];
-    if (openDays.length) {
-      dayRows(schedRows, conv).forEach(function (row) {
-        var b = el('button', 'opt' + (row.closed ? ' off' : ''));
+    var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    var EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    // the next seven real dates the doctor sits, each with its own date on the button
+    var byIdx = {};
+    schedRows.forEach(function (r) {
+      if (!r || r.closed || !val(r.from)) return;
+      var i = dayIndex(r.day !== undefined ? r.day : r.weekday, conv);
+      if (i === null) return;
+      byIdx[i] = { from: r.from, to: r.to };
+    });
+    function isoDate(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+    function dateLabel(d) {
+      var native = d.getDay();
+      if (isAr) return (DAYS_AR[native] || '') + ' ' + arDigits(String(d.getDate())) + '/' + arDigits(String(d.getMonth() + 1));
+      return (DAYS_EN[native] || '').slice(0, 3) + ' ' + d.getDate() + ' ' + EN_MONTHS[d.getMonth()];
+    }
+    var dates = [];
+    var startD = new Date();
+    startD.setHours(0, 0, 0, 0);
+    for (var dn = 0; dn < 7; dn++) {
+      var dd = new Date(startD.getFullYear(), startD.getMonth(), startD.getDate() + dn);
+      var native = dd.getDay();
+      var idx = conv === 'sunday0' ? native : (native === 0 ? 7 : native);
+      var row = byIdx[idx];
+      if (!row) continue;
+      dates.push({ date: dd, iso: isoDate(dd), idx: idx, native: native, from: row.from, to: row.to });
+    }
+
+    if (dates.length) {
+      dates.forEach(function (item) {
+        var b = el('button', 'opt');
         b.type = 'button';
-        b.appendChild(el('b', null, row.label));
-        b.appendChild(el('span', null, row.text));
-        if (row.closed) {
-          b.disabled = true;
-          b.setAttribute('aria-disabled', 'true');
-        } else {
-          var match = null;
-          for (var k = 0; k < openDays.length; k++) if (openDays[k].name === row.label) match = openDays[k];
-          b.__idx = match ? match.idx : null;
-          b.addEventListener('click', function () {
-            chosenDay = match;
-            dayButtons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-            loadTimes();
-            updateSend();
-          });
-          dayButtons.push(b);
-        }
+        b.appendChild(el('b', null, dateLabel(item.date)));
+        b.appendChild(el('span', null, time(item.from) + ' – ' + time(item.to)));
+        b.__date = item.iso;
+        b.__item = item;
+        b.addEventListener('click', function () {
+          chosenDay = item;
+          dayButtons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+          loadTimes();
+          updateSend();
+        });
+        dayButtons.push(b);
         dayBox.appendChild(b);
       });
       var dayField = el('div', 'modal-field');
@@ -918,7 +941,6 @@
       form.appendChild(timeField);
       timeField.style.display = 'none';
 
-      // the system's free times for the chosen day, fresh every time the day changes
       var loadTimes = function () {
         timeBox.textContent = '';
         chosenSlot = '';
@@ -927,9 +949,8 @@
           ? 'اختر اليوم وسيتواصل معك فريق الاستقبال لتأكيد الوقت.'
           : 'Pick a day and our reception team will call you to confirm the time.';
         timeField.style.display = 'none';
-        if (!chosenDay || chosenDay.idx === null) { updateSend(); return; }
-        var date = nextDateFor(chosenDay.idx, conv);
-        fetchAvail({ doctor_id: doc.id, date: date }).then(function (payload) {
+        if (!chosenDay) { updateSend(); return; }
+        fetchAvail({ doctor_id: doc.id, date: chosenDay.iso }).then(function (payload) {
           var sessions = pickSessions(payload);
           if (!sessions) { updateSend(); return; }
           drawTimes(sessions);
@@ -978,17 +999,21 @@
         timeBox.appendChild(list);
       };
 
-      // on open, ask the system which of the doctor's days actually have a free slot
+      // the flags for the same window: one week per end of it, merged by date
       if (AVAIL) {
-        var now0 = new Date();
-        var today0 = now0.getFullYear() + '-' + pad2(now0.getMonth() + 1) + '-' + pad2(now0.getDate());
-        fetchAvail({ doctor_id: doc.id, week: today0 }).then(function (payload) {
-          var days = pickDays(payload);
-          if (!days) return;
+        var lastD = dates[dates.length - 1].date;
+        var weeks = [isoDate(startD), isoDate(lastD)].filter(function (v, i, a) { return a.indexOf(v) === i; });
+        Promise.all(weeks.map(function (w) {
+          return fetchAvail({ doctor_id: doc.id, week: w }).catch(function () { return null; });
+        })).then(function (payloads) {
+          var flags = {};
+          payloads.forEach(function (pl) {
+            var days = pickDays(pl);
+            if (!days) return;
+            for (var k in days) if (days.hasOwnProperty(k)) flags[k] = days[k];
+          });
           dayButtons.forEach(function (b) {
-            if (b.__idx === null || b.__idx === undefined) return;
-            // only a day inside the week the route answered for can be judged; a day beyond it stays open
-            var info = days[nextDateFor(b.__idx, conv)];
+            var info = flags[b.__date];
             if (!info) return;
             if (!info.available) {
               b.disabled = true;
@@ -1042,7 +1067,7 @@
       if (chosen) parts.push((isAr ? 'اليوم: ' : 'Day: ') + chosen.name);
       if (slot) parts.push((isAr ? 'الوقت: ' : 'Time: ') + slot);
       // the portal books on doctor_id + pref_date + pref_time (H:i); the rest stays as the request text
-      var prefDate = chosen ? nextDateFor(chosen.idx, conv) : '';
+      var prefDate = chosen && chosen.iso ? chosen.iso : '';
       var payload = {
         name: nameIn.value.trim(),
         phone: phoneIn.value.trim(),
