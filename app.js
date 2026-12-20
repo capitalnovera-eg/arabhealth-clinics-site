@@ -366,7 +366,7 @@
       var phone = val(b.phone) || val(b.phone_number);
       if (phone) {
         card.appendChild(el('div', 'branch-k', isAr ? 'الهاتف' : 'Phone'));
-        var tel = el('a', null, isAr ? arDigits(phone) : phone);
+        var tel = el('a', null, phone);   // numbers stay in Western digits in both languages
         tel.href = 'tel:' + phone;
         tel.dir = 'ltr';
         card.appendChild(tel);
