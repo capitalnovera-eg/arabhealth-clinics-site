@@ -238,6 +238,36 @@
     return [];
   }
 
+
+  // The doctor's clinic days one by one: seven items in the visitor's week order,
+  // each with its own hours, and a day without hours reads as closed.
+  function dayRows(rows, conv) {
+    var byDay = {};
+    (rows || []).forEach(function (r) {
+      if (!r) return;
+      var i = dayIndex(r.day !== undefined ? r.day : r.weekday, conv);
+      if (i === null) return;
+      var nm = isAr ? (val(r.day_ar) || val(r.day_en)) : (val(r.day_en) || val(r.day_ar));
+      byDay[i] = { name: nm || dayName(i), from: r.from, to: r.to, closed: (r.closed === true) || !val(r.from) };
+    });
+    var order = [0, 1, 2, 3, 4, 5, 6];
+    if (!isAr) order = [1, 2, 3, 4, 5, 6, 0];
+    return order.map(function (i) {
+      var d = byDay[i];
+      var name = d ? d.name : dayName(i);
+      if (!d || d.closed) return { label: name, text: isAr ? 'مغلق' : 'Closed', closed: true };
+      return { label: name, text: time(d.from) + ' – ' + time(d.to), closed: false };
+    });
+  }
+
+  function doctorDayRows(x, conv) {
+    var rows = Array.isArray(x.hours) ? x.hours
+      : Array.isArray(x.schedule) ? x.schedule
+      : Array.isArray(x.weekdays) ? x.weekdays.map(function (w) { return { day: w }; })
+      : [];
+    return rows.length ? dayRows(rows, conv) : [];
+  }
+
   function chips(list, cls) {
     var wrap = el('div', cls || 'chips');
     list.forEach(function (g) {
@@ -316,10 +346,10 @@
       }
       if (!bName) bName = pick(val(x.branch_ar) || val(x.branch), val(x.branch_en));
 
-      var sched = doctorSchedule(x, conv);
+      var sched = doctorDayRows(x, conv);
       if (sched.length) {
         card.appendChild(el('div', 'doc-k', isAr ? 'أيام العيادة' : 'Clinic days'));
-        card.appendChild(chips(sched, 'chips sched'));
+        card.appendChild(chips(sched, 'chips sched days'));
       }
       if (bName) {
         var line = el('div', 'doc-branch');
@@ -638,8 +668,8 @@
     var allHours = Array.isArray(doc.hours) ? doc.hours : [];
     body.appendChild(el('div', 'modal-k', isAr ? 'أيام العيادة' : 'Clinic days'));
     if (allHours.length) {
-      var chipsBox = el('div', 'chips sched');
-      groups(allHours, conv).forEach(function (g) {
+      var chipsBox = el('div', 'chips sched days');
+      dayRows(allHours, conv).forEach(function (g) {
         var c = el('span', 'chip');
         if (g.label) c.appendChild(el('b', null, g.label));
         if (g.text) c.appendChild(el('span', null, (g.label ? ' · ' : '') + g.text));

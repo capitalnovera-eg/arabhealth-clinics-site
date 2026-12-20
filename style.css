@@ -276,3 +276,10 @@ footer a:hover{color:#fff}
 .contact-link{display:block;text-decoration:none}
 .contact-link .k{color:#233F99;font-weight:700}
 .contact-link:hover .k{text-decoration:underline}
+
+/* clinic days, one per item, side by side and wrapping */
+.chips.days{display:flex;flex-wrap:wrap;gap:8px}
+.chips.days .chip{flex:0 0 auto}
+.chips.days .chip b{display:block;font-size:12px;color:#33405C}
+.chips.days .chip span{display:block;font-size:12px;color:#5A6785;margin-top:2px}
+@media (max-width:480px){.chips.days .chip{flex:1 1 calc(50% - 8px);min-width:0}}
