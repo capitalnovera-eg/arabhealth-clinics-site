@@ -20,11 +20,6 @@
      system cannot be reached the last copy is used when it is under a day old,
      and otherwise a clear message is shown instead of an empty list. */
   var ENDPOINT = document.body.getAttribute('data-ah-directory') || '';
-  // ?ah-directory=<url> reads a different copy of the payload and skips the cache,
-  // so a shape can be checked against real rendering before the system ships it.
-  var TEST_ENDPOINT = '';
-  try { TEST_ENDPOINT = new URLSearchParams(location.search).get('ah-directory') || ''; } catch (e) {}
-  if (TEST_ENDPOINT) ENDPOINT = TEST_ENDPOINT;
   // The clinic's own published facts, used only where the system returns nothing yet.
   var PUBS = window.AH_PUBLISHED || null;
 
@@ -75,7 +70,7 @@
     try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: data })); } catch (e) {}
   }
   function load() {
-    var fresh = TEST_ENDPOINT ? null : readCache(TTL);
+    var fresh = readCache(TTL);
     if (fresh) return Promise.resolve(fresh);
     return fetch(ENDPOINT, { headers: { Accept: 'application/json' }, mode: 'cors' })
       .then(function (r) {
@@ -84,11 +79,11 @@
       })
       .then(function (d) {
         if (!d || typeof d !== 'object') throw new Error('bad body');
-        if (!TEST_ENDPOINT) writeCache(d);
+        writeCache(d);
         return d;
       })
       .catch(function (err) {
-        var stale = TEST_ENDPOINT ? null : readCache(STALE);
+        var stale = readCache(STALE);
         if (stale) return stale;
         throw err;
       });
