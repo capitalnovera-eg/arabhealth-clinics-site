@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=21206e11">
+<link rel="stylesheet" href="style.css?v=b510e1d6">
 </head>
 <body data-ah-directory="https://portal.arabhealthmedical.com/api/public/directory" data-ah-booking="https://portal.arabhealthmedical.com/api/public/appointment-requests">
 <script>window.AH_PUBLISHED={"updated_at": "2026-12-20T23:17:35+02:00", "weekday_convention": "0 = Sunday .. 6 = Saturday", "branches": [{"id": 1, "name_ar": "عيادات أراب هيلث التخصصية - المعادي", "address_ar": "تقاطع شارع ١٠٥ مع شارع ١٥٤ - المادي - القاهرة", "phone": "01040026961", "hours": [{"day": 0, "from": "10:00", "to": "23:00", "closed": false}, {"day": 1, "from": "10:00", "to": "23:00", "closed": false}, {"day": 2, "from": "10:00", "to": "23:00", "closed": false}, {"day": 3, "from": "10:00", "to": "23:00", "closed": false}, {"day": 4, "from": "10:00", "to": "23:00", "closed": false}, {"day": 5, "from": "10:00", "to": "23:00", "closed": false}, {"day": 6, "from": "10:00", "to": "23:00", "closed": false}], "hours_text": {"ar": "يومياً · ١٠:٠٠ ص - ١١:٠٠ م"}, "map_url": null}], "doctors": [{"id": 3, "name": "د.محمد فوزي السوده", "title_ar": "د.محمد فوزي السوده", "specialty_ar": "أطفال وحديثي الولادة", "degree_ar": "أستاذ", "branch_id": 1, "photo": "https://portal.arabhealthmedical.com/api/public/doctors/3/photo", "bio_ar": "استشاري مساعد طب الأطفال، وشغل سابقاً منصب رئيس الهيئة العامة للمستشفيات والمعاهد التعليمية، كما تولى منصب مساعد وزير الصحة والسكان لشؤون التعليم الطبي ورئاسة أكاديمية الأميرة فاطمة للتعليم الطبي المهني. يمتلك خبرة مهنية في مجال طب الأطفال والعمل المؤسسي والتطوير الطبي، وارتبطت فترة عمله بدعم تطوير الخدمات الصحية والتعليم والتدريب الطبي في مصر.", "hours": [{"day": 0, "day_ar": "الأحد", "from": "17:00", "to": "23:00", "closed": false}, {"day": 1, "day_ar": "الاثنين", "from": "17:00", "to": "23:00", "closed": false}, {"day": 2, "day_ar": "الثلاثاء", "from": "17:00", "to": "23:00", "closed": false}, {"day": 3, "day_ar": "الأربعاء", "from": "17:00", "to": "23:00", "closed": false}, {"day": 4, "day_ar": "الخميس", "from": "17:00", "to": "23:00", "closed": false}, {"day": 5, "day_ar": "الجمعة", "from": null, "to": null, "closed": true}, {"day": 6, "day_ar": "السبت", "from": "17:00", "to": "23:00", "closed": false}], "hours_text": {"ar": "الأحد 5:00 م - 11:00 م، الاثنين 5:00 م - 11:00 م، الثلاثاء 5:00 م - 11:00 م، الأربعاء 5:00 م - 11:00 م، الخميس 5:00 م - 11:00 م، السبت 5:00 م - 11:00 م"}, "schedule": [{"day": 0, "from": "17:00", "to": "23:00", "branch_id": 1}, {"day": 1, "from": "17:00", "to": "23:00", "branch_id": 1}, {"day": 2, "from": "17:00", "to": "23:00", "branch_id": 1}, {"day": 3, "from": "17:00", "to": "23:00", "branch_id": 1}, {"day": 4, "from": "17:00", "to": "23:00", "branch_id": 1}, {"day": 6, "from": "17:00", "to": "23:00", "branch_id": 1}]}], "specialties": [{"ar": "أطفال وحديثي الولادة"}]};</script>
@@ -29,19 +29,18 @@
 </header>
 <main>
 <section class="section"><div class="wrap">
-  <div class="section-head"><h2>احجز موعدك</h2><p class="lead">أرسل طلب موعد ويصلك تأكيد من فريق الاستقبال على رقم الموبايل.</p></div>
+  <div class="book-head"><h2>احجز موعدك</h2><p class="lead">أرسل طلب موعد ويصلك تأكيد من فريق الاستقبال على رقم الموبايل.</p></div>
   <div class="form-card">
     <form id="booking-form" data-endpoint="https://portal.arabhealthmedical.com/api/public/appointment-requests" novalidate>
       <div class="form-grid">
         <div class="field"><label for="name">الاسم بالكامل <span class="req">*</span></label>
           <input id="name" name="name" type="text" required autocomplete="name"></div>
         <div class="field"><label for="phone">رقم الموبايل <span class="req">*</span></label>
-          <input id="phone" name="phone" type="tel" required inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01040026961">
-          <span class="hint">مثال: 01040026961</span></div>
-        <div class="field"><label for="specialty">التخصص</label>
-          <select id="specialty" name="specialty"><option value="">غير محدد</option><option value="أطفال وحديثي الولادة">أطفال وحديثي الولادة</option></select></div>
+          <input id="phone" name="phone" type="tel" required inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01040026961"></div>
         <div class="field"><label for="branch">الفرع</label>
           <select id="branch" name="branch"><option value="">اختر الفرع</option></select></div>
+        <div class="field"><label for="specialty">التخصص</label>
+          <select id="specialty" name="specialty"><option value="">غير محدد</option><option value="أطفال وحديثي الولادة">أطفال وحديثي الولادة</option></select></div>
         <div class="field"><label for="day">اليوم المفضل (اختياري)</label>
           <input id="day" name="day" type="date"></div>
         <div class="field"><label for="slot">الوقت المفضل (اختياري)</label>
@@ -49,17 +48,17 @@
             <option value="صباحًا (١١ – ٤)">صباحًا (١١ – ٤)</option>
             <option value="مساءً (٤ – ١٠)">مساءً (٤ – ١٠)</option></select></div>
         <div class="field full"><label for="message">ملاحظات (اختياري)</label>
-          <textarea id="message" name="message"></textarea></div>
+          <textarea id="message" name="message" rows="3"></textarea></div>
       </div>
       <div class="form-foot">
-        <p class="hint">بإرسال الطلب توافق على أن يتواصل معك فريق الاستقبال على رقم الموبايل المُدخل لتأكيد الموعد.</p>
         <button class="btn btn-primary" type="submit">إرسال طلب الموعد</button>
+        <p class="hint">بإرسال الطلب توافق على أن يتواصل معك فريق الاستقبال على رقم الموبايل المُدخل لتأكيد الموعد.</p>
       </div>
       <div class="result" id="result-ok" role="status"></div>
       <div class="result" id="result-err" role="alert"></div>
     </form>
   </div>
-  <div class="notice" style="margin-top:22px"><div>في حالات الطوارئ الطبية اتصل بخدمات الطوارئ فورًا. لا تستخدم هذا النموذج للحالات الطارئة أو المهددة للحياة.</div></div>
+  <div class="book-notice">في حالات الطوارئ الطبية اتصل بخدمات الطوارئ فورًا. لا تستخدم هذا النموذج للحالات الطارئة أو المهددة للحياة.</div>
 </div></section>
 
 </main>
