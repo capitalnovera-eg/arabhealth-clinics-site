@@ -702,8 +702,7 @@
     });
     if (mine.length > 1) form.appendChild(field(isAr ? 'الفرع' : 'Branch', branchSel));
 
-    var daySel = el('select', null);
-    daySel.name = 'day';
+    // days as visible options: one at a time, closed days shown disabled
     var openDays = [];
     allHours.forEach(function (r) {
       if (!r || r.closed || !val(r.from)) return;
@@ -712,33 +711,63 @@
       if (!nm) nm = dayName(i);
       openDays.push({ idx: i, name: nm, from: r.from, to: r.to });
     });
-    if (openDays.length) {
-      openDays.forEach(function (d) {
-        var o = el('option', null, d.name + ' · ' + time(d.from) + ' – ' + time(d.to));
-        o.value = String(d.idx);
-        daySel.appendChild(o);
-      });
-      form.appendChild(field(isAr ? 'اليوم' : 'Day', daySel));
 
-      var slotSel = el('select', null);
-      slotSel.name = 'slot';
-      function fillSlots() {
-        slotSel.textContent = '';
-        var d = openDays[daySel.selectedIndex] || openDays[0];
-        slotsBetween(d.from, d.to).forEach(function (t) {
-          var o = el('option', null, time(t));
-          o.value = t;
-          slotSel.appendChild(o);
-        });
-        if (!slotSel.options.length) {
-          var o2 = el('option', null, isAr ? 'أي وقت' : 'Any time');
-          o2.value = '';
-          slotSel.appendChild(o2);
+    var chosenDay = null, chosenSlot = '';
+
+    var dayBox = el('div', 'options');
+    var dayButtons = [];
+    if (openDays.length) {
+      dayRows(allHours, conv).forEach(function (row) {
+        var b = el('button', 'opt' + (row.closed ? ' off' : ''));
+        b.type = 'button';
+        b.appendChild(el('b', null, row.label));
+        b.appendChild(el('span', null, row.text));
+        if (row.closed) {
+          b.disabled = true;
+          b.setAttribute('aria-disabled', 'true');
+        } else {
+          var match = null;
+          for (var k = 0; k < openDays.length; k++) if (openDays[k].name === row.label) match = openDays[k];
+          b.addEventListener('click', function () {
+            chosenDay = match;
+            dayButtons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+            fillTimes();
+            updateSend();
+          });
+          dayButtons.push(b);
         }
-      }
-      fillSlots();
-      daySel.addEventListener('change', fillSlots);
-      form.appendChild(field(isAr ? 'الوقت' : 'Time', slotSel));
+        dayBox.appendChild(b);
+      });
+      var dayField = el('div', 'modal-field');
+      dayField.appendChild(el('span', null, isAr ? 'اليوم' : 'Day'));
+      dayField.appendChild(dayBox);
+      form.appendChild(dayField);
+
+      var timeField = el('div', 'modal-field');
+      timeField.appendChild(el('span', null, isAr ? 'الوقت' : 'Time'));
+      var timeBox = el('div', 'options');
+      timeField.appendChild(timeBox);
+      form.appendChild(timeField);
+      timeField.style.display = 'none';
+
+      var fillTimes = function () {
+        timeBox.textContent = '';
+        chosenSlot = '';
+        if (!chosenDay) return;
+        var times = slotsBetween(chosenDay.from, chosenDay.to);
+        times.forEach(function (t) {
+          var b = el('button', 'opt', time(t));
+          b.type = 'button';
+          b.addEventListener('click', function () {
+            chosenSlot = t;
+            [].slice.call(timeBox.children).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+            updateSend();
+          });
+          timeBox.appendChild(b);
+        });
+        timeField.style.display = times.length ? '' : 'none';
+      };
+      window.__ahFillTimes = fillTimes;
     }
 
     var nameIn = el('input', null); nameIn.type = 'text'; nameIn.name = 'name'; nameIn.required = true;
@@ -756,7 +785,17 @@
 
     var submit = el('button', 'btn btn-primary', isAr ? 'أرسل الطلب' : 'Send the request');
     submit.type = 'submit';
+    submit.disabled = true;
     form.appendChild(submit);
+
+    function updateSend() {
+      var needsTime = openDays.length > 0;
+      var ready = !!nameIn.value.trim() && !!phoneIn.value.trim()
+        && (!needsTime || (!!chosenDay && !!chosenSlot));
+      submit.disabled = !ready;
+    }
+    nameIn.addEventListener('input', updateSend);
+    phoneIn.addEventListener('input', updateSend);
 
     var result = el('p', 'result');
     form.appendChild(result);
@@ -765,8 +804,8 @@
       e.preventDefault();
       var booking = document.body.getAttribute('data-ah-booking') || '';
       if (!booking) return;
-      var chosen = openDays[daySel.selectedIndex] || null;
-      var slot = slotSel ? slotSel.value : '';
+      var chosen = chosenDay;
+      var slot = chosenSlot;
       var parts = [];
       parts.push((isAr ? 'الطبيب: ' : 'Doctor: ') + doctorName(doc));
       if (spec) parts.push((isAr ? 'التخصص: ' : 'Specialty: ') + spec);
