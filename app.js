@@ -845,9 +845,27 @@
       }
       return null;
     }
+    // one day's free times, grouped as the system groups them (morning / evening sessions)
+    function pickSessions(payload) {
+      if (!payload) return null;
+      if (Array.isArray(payload.sessions) && payload.sessions.length) {
+        var out = [];
+        payload.sessions.forEach(function (s) {
+          if (!s || !Array.isArray(s.times)) return;
+          var times = s.times.map(function (x) {
+            return typeof x === 'string' ? x.slice(0, 5) : val(x && (x.time || x.slot)).slice(0, 5);
+          }).filter(function (x) { return /^[0-9][0-9]:[0-9][0-9]$/.test(x); });
+          if (times.length) out.push({ label: val(s.label) || '', times: times });
+        });
+        return out.length ? out : null;
+      }
+      var flat = pickTimes(payload);
+      return flat && flat.length ? [{ label: '', times: flat }] : null;
+    }
     function pickDays(payload) {
       if (!payload) return null;
-      var arr = payload.days || payload.week || payload.availability;
+      var arr = (payload.week && Array.isArray(payload.week.days)) ? payload.week.days
+        : (payload.days || payload.week || payload.availability);
       if (!Array.isArray(arr)) return null;
       var out = {};
       arr.forEach(function (d) {
@@ -912,13 +930,13 @@
         if (!chosenDay || chosenDay.idx === null) { updateSend(); return; }
         var date = nextDateFor(chosenDay.idx, conv);
         fetchAvail({ doctor_id: doc.id, date: date }).then(function (payload) {
-          var times = pickTimes(payload);
-          if (!times || !times.length) return;
-          drawTimes(times);
+          var sessions = pickSessions(payload);
+          if (!sessions) { updateSend(); return; }
+          drawTimes(sessions);
         }).catch(function () { updateSend(); });
       };
 
-      var drawTimes = function (times) {
+      var drawTimes = function (sessions) {
         timeBox.textContent = '';
         chosenSlot = '';
         timeOffered = true;
@@ -926,11 +944,7 @@
           ? 'الوقت المعروض متاح فعلاً؛ يُؤكَّد الموعد بمجرد الإرسال.'
           : 'The times shown are free right now; your appointment is confirmed as soon as you send it.';
         timeField.style.display = '';
-        var buckets = [
-          { label: isAr ? 'صباحاً' : 'Morning', slots: times.filter(function (x) { return (+x.slice(0, 2)) < 12; }) },
-          { label: isAr ? 'بعد الظهر' : 'Afternoon', slots: times.filter(function (x) { var h = +x.slice(0, 2); return h >= 12 && h < 17; }) },
-          { label: isAr ? 'مساءً' : 'Evening', slots: times.filter(function (x) { return (+x.slice(0, 2)) >= 17; }) }
-        ].filter(function (b) { return b.slots.length; });
+        var buckets = sessions.map(function (s) { return { label: s.label, slots: s.times }; });
         var seg = el('div', 'seg');
         var list = el('div', 'options');
         var render = function (bucket, btn) {
@@ -949,14 +963,18 @@
           });
           updateSend();
         };
-        buckets.forEach(function (bucket, i) {
-          var tb = el('button', 'seg-btn', bucket.label);
-          tb.type = 'button';
-          tb.addEventListener('click', function () { render(bucket, tb); });
-          seg.appendChild(tb);
-          if (i === 0) render(bucket, tb);
-        });
-        timeBox.appendChild(seg);
+        if (buckets.length === 1) {
+          render(buckets[0], null);
+        } else {
+          buckets.forEach(function (bucket, i) {
+            var tb = el('button', 'seg-btn', bucket.label || (isAr ? 'مواعيد' : 'Times'));
+            tb.type = 'button';
+            tb.addEventListener('click', function () { render(bucket, tb); });
+            seg.appendChild(tb);
+            if (i === 0) render(bucket, tb);
+          });
+          timeBox.appendChild(seg);
+        }
         timeBox.appendChild(list);
       };
 
