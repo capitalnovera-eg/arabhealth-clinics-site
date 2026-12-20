@@ -870,13 +870,19 @@
       var out = {};
       arr.forEach(function (d) {
         if (!d) return;
-        var date = val(d.date || d.day_date || d.day);
-        if (!date) return;
+        var wd = d.weekday;
+        if (wd === undefined || wd === null) {
+          var dt = val(d.date || d.day_date || d.day);
+          if (!dt) return;
+          var parts = dt.split('-');
+          if (parts.length !== 3) return;
+          wd = new Date(+parts[0], +parts[1] - 1, +parts[2]).getDay();
+        }
         var flag = d.available;
         if (flag === undefined) flag = d.is_available;
         if (flag === undefined) flag = d.open;
         var free = d.free_count !== undefined ? d.free_count : (d.count !== undefined ? d.count : d.free);
-        out[date] = { available: flag === undefined ? true : !!flag, free: free };
+        out[+wd] = { available: flag === undefined ? true : !!flag, free: free };
       });
       return out;
     }
@@ -984,11 +990,11 @@
         var today0 = now0.getFullYear() + '-' + pad2(now0.getMonth() + 1) + '-' + pad2(now0.getDate());
         fetchAvail({ doctor_id: doc.id, week: today0 }).then(function (payload) {
           var days = pickDays(payload);
-          window.__ahDbg = { got: !!payload, hasWeek: !!(payload && payload.week), days: days ? Object.keys(days) : null, sample: dayButtons.length ? nextDateFor(dayButtons[0].__idx, conv) : null, conv: conv };
           if (!days) return;
           dayButtons.forEach(function (b) {
             if (b.__idx === null || b.__idx === undefined) return;
-            var info = days[nextDateFor(b.__idx, conv)];
+            var wd = conv === 'sunday0' ? b.__idx : (b.__idx === 7 ? 0 : b.__idx);
+            var info = days[wd];
             if (!info) return;
             if (!info.available) {
               b.disabled = true;
