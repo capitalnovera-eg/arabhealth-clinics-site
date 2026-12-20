@@ -984,6 +984,7 @@
         var today0 = now0.getFullYear() + '-' + pad2(now0.getMonth() + 1) + '-' + pad2(now0.getDate());
         fetchAvail({ doctor_id: doc.id, week: today0 }).then(function (payload) {
           var days = pickDays(payload);
+          window.__ahDbg = { got: !!payload, hasWeek: !!(payload && payload.week), days: days ? Object.keys(days) : null, sample: dayButtons.length ? nextDateFor(dayButtons[0].__idx, conv) : null, conv: conv };
           if (!days) return;
           dayButtons.forEach(function (b) {
             if (b.__idx === null || b.__idx === undefined) return;
