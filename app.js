@@ -578,6 +578,51 @@
     if (n === 1) return '1 medical specialty in the outpatient clinics. Choose a specialty to send an appointment request.';
     return n + ' medical specialties in the outpatient clinics. Choose a specialty to send an appointment request.';
   }
+  /* a small icon per specialty, chosen by keyword; the default is a stethoscope */
+  function specIcon(name) {
+    var n = String(name || '').toLowerCase();
+    var P = {
+      heart: '<path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/>',
+      child: '<circle cx="12" cy="8" r="3.2"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>',
+      bone: '<path d="M7 17l10-10"/><circle cx="5.5" cy="18.5" r="2.2"/><circle cx="18.5" cy="5.5" r="2.2"/>',
+      tooth: '<path d="M8 4c-2 0-3 1.6-3 3.6 0 3 1.2 4 1.6 7 .2 1.6.6 3.4 1.6 3.4 1.2 0 .8-4 2.8-4s1.6 4 2.8 4c1 0 1.4-1.8 1.6-3.4.4-3 1.6-4 1.6-7C18 5.6 17 4 15 4c-1.4 0-1.8.8-3 .8S9.4 4 8 4z"/>',
+      eye: '<path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/>',
+      ear: '<path d="M8 9a4 4 0 1 1 8 0c0 2.4-2.4 3-2.4 5.4A3.6 3.6 0 0 1 10 18"/><path d="M11 9a1.6 1.6 0 0 1 3 0"/>',
+      brain: '<path d="M9 5.5A3 3 0 0 0 6.2 9 3 3 0 0 0 6 14.5 3 3 0 0 0 9 18.5V5.5z"/><path d="M15 5.5A3 3 0 0 1 17.8 9 3 3 0 0 1 18 14.5 3 3 0 0 1 15 18.5V5.5z"/>',
+      drop: '<path d="M12 3.5s5.5 6 5.5 9.8A5.5 5.5 0 0 1 6.5 13.3C6.5 9.5 12 3.5 12 3.5z"/>',
+      stomach: '<path d="M8 5v5a5 5 0 0 0 5 5h3a3 3 0 0 1 0 6"/><path d="M8 5h4"/>',
+      lung: '<path d="M12 4v9"/><path d="M12 8c-1.6-1.6-4-1.4-5 .6-1 2-1.6 4.6-1.6 6.6 0 1.6 1 2.3 2.4 2.3 1.8 0 4.2-1.4 4.2-4.4"/><path d="M12 8c1.6-1.6 4-1.4 5 .6 1 2 1.6 4.6 1.6 6.6 0 1.6-1 2.3-2.4 2.3-1.8 0-4.2-1.4-4.2-4.4"/>',
+      flask: '<path d="M9 4h6"/><path d="M10 4v5.5L6.4 17A2.4 2.4 0 0 0 8.5 20.5h7A2.4 2.4 0 0 0 17.6 17L14 9.5V4"/>',
+      apple: '<path d="M12 8c-1-1.6-3.4-1.6-4.6.2-1.4 2.2-.6 6 1.4 8.2 1.2 1.3 2.2 1.3 3.2.5 1 .8 2 .8 3.2-.5 2-2.2 2.8-6 1.4-8.2C15.4 6.4 13 6.4 12 8z"/><path d="M12 8c0-1.6.6-2.6 1.8-3.2"/>',
+      head: '<circle cx="12" cy="11" r="6.5"/><path d="M9.5 10.5h.01M14.5 10.5h.01"/><path d="M9.8 14c.7.8 1.4 1.1 2.2 1.1s1.5-.3 2.2-1.1"/>',
+      family: '<circle cx="8" cy="8" r="2.6"/><circle cx="16" cy="9" r="2.2"/><path d="M3.5 19c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5"/><path d="M14 19c0-2 1.4-3.6 3.2-3.6S20 17 20 19"/>',
+      knife: '<path d="M5 19l9-9"/><path d="M13 5.5l5.5 5.5-2.2 2.2L10.8 7.7z"/>',
+      steth: '<path d="M6 4v5a4 4 0 0 0 8 0V4"/><path d="M10 13v3a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="11" r="2"/>'
+    };
+    var map = [
+      [/قلب|cardio|heart/, 'heart'],
+      [/أطفال|حديثي|pediat|neonat|child/, 'child'],
+      [/عظام|ortho|bone/, 'bone'],
+      [/أسنان|أسنان|dent|tooth/, 'tooth'],
+      [/عيون|ophthal|eye/, 'eye'],
+      [/أنف|أذن|ent\\b|ear|nose/, 'ear'],
+      [/مخ|أعصاب|neuro|brain/, 'brain'],
+      [/مسالك|urolog|kidney|نفر/, 'drop'],
+      [/هضمي|gastro|stomach|قولون/, 'stomach'],
+      [/صدر|pulmo|chest|lung|تنفس/, 'lung'],
+      [/غدد|endocrin|هرمون/, 'flask'],
+      [/روماتيزم|rheum|مفاصل/, 'bone'],
+      [/تغذية|nutrition|diet/, 'apple'],
+      [/نفسي|psych|mental/, 'head'],
+      [/أسرة|family|طب أسرة/, 'family'],
+      [/جلد|derma|skin/, 'head'],
+      [/جراح|surg/, 'knife']
+    ];
+    var key = 'steth';
+    for (var i = 0; i < map.length; i++) { if (map[i][0].test(n)) { key = map[i][1]; break; } }
+    return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + P[key] + '</svg>';
+  }
+
   function renderSpecialties(data) {
     var list = specialtyList(data);
     var leads = document.querySelectorAll('[data-ah-specialty-lead]');
@@ -593,9 +638,18 @@
       var show = max > 0 ? list.slice(0, max) : list;
       grid.textContent = '';
       for (var k = 0; k < show.length; k++) {
-        var a = el('a', 'card');
+        var a = el('a', 'spec-card');
         a.href = (isAr ? 'book.html' : 'en-book.html') + '?specialty=' + encodeURIComponent(show[k].name);
-        a.appendChild(el('h3', null, show[k].name));
+        var ico = el('span', 'spec-ico');
+        ico.innerHTML = specIcon(show[k].name);
+        a.appendChild(ico);
+        a.appendChild(el('span', 'spec-name', show[k].name));
+        var sub = el('span', 'spec-sub');
+        sub.appendChild(el('span', null, isAr ? 'طلب موعد' : 'Request an appointment'));
+        var chev = el('span', null);
+        chev.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M' + (isAr ? '15 6l-6 6 6 6' : '9 6l6 6-6 6') + '"/></svg>';
+        sub.appendChild(chev);
+        a.appendChild(sub);
         grid.appendChild(a);
       }
     }
