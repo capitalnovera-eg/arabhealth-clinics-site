@@ -524,8 +524,63 @@
     return 'iso';
   }
 
+  /* ---------------- specialties: the list and its count, straight from the system ----------------
+     The pages carry a baked copy of the list so they read correctly without JavaScript; when the
+     system answers, the list and the sentence above it follow the system's own specialties. */
+  function specialtyList(data) {
+    var raw = (data && Array.isArray(data.specialties)) ? data.specialties : [];
+    var out = [];
+    for (var i = 0; i < raw.length; i++) {
+      var s = raw[i], ar = '', en = '';
+      if (s && typeof s === 'object') {
+        ar = val(s.ar) || val(s.name_ar) || val(s.name);
+        en = val(s.en) || val(s.name_en) || ar;
+      } else { ar = val(s); en = ar; }
+      var name = isAr ? (ar || en) : (en || ar);
+      if (name) out.push({ name: name, ar: ar || en, en: en || ar });
+    }
+    return out;
+  }
+  // "one medical specialty", "two", "3 specialties", "19 specialties" - the count the system holds.
+  function specialtySentence(n) {
+    if (!n) return '';
+    if (isAr) {
+      var d = arDigits(String(n));
+      var head = n === 1 ? 'تخصص طبي واحد'
+        : n === 2 ? 'تخصصان طبيان'
+        : (n >= 3 && n <= 10) ? d + ' تخصصات طبية'
+        : d + ' تخصصًا طبيًا';
+      return head + ' في العيادات الخارجية. اختر التخصص لإرسال طلب موعد.';
+    }
+    if (n === 1) return '1 medical specialty in the outpatient clinics. Choose a specialty to send an appointment request.';
+    return n + ' medical specialties in the outpatient clinics. Choose a specialty to send an appointment request.';
+  }
+  function renderSpecialties(data) {
+    var list = specialtyList(data);
+    var leads = document.querySelectorAll('[data-ah-specialty-lead]');
+    for (var i = 0; i < leads.length; i++) {
+      var s = specialtySentence(list.length);
+      leads[i].textContent = s;
+      leads[i].style.display = s ? '' : 'none';
+    }
+    var grids = document.querySelectorAll('[data-ah-specialty-grid]');
+    for (var g = 0; g < grids.length; g++) {
+      var grid = grids[g];
+      var max = parseInt(grid.getAttribute('data-ah-specialty-max'), 10) || 0;
+      var show = max > 0 ? list.slice(0, max) : list;
+      grid.textContent = '';
+      for (var k = 0; k < show.length; k++) {
+        var a = el('a', 'card');
+        a.href = (isAr ? 'book.html' : 'en-book.html') + '?specialty=' + encodeURIComponent(show[k].name);
+        a.appendChild(el('h3', null, show[k].name));
+        grid.appendChild(a);
+      }
+    }
+  }
+
   var regions = document.querySelectorAll('[data-ah-region]');
-  if (ENDPOINT && (regions.length || document.getElementById('booking-form'))) {
+  var specHosts = document.querySelectorAll('[data-ah-specialty-lead],[data-ah-specialty-grid]');
+  if (ENDPOINT && (regions.length || specHosts.length || document.getElementById('booking-form'))) {
     var conv = 'iso';
     for (var r = 0; r < regions.length; r++) {
       regions[r].appendChild(el('p', 'state loading', isAr ? 'جارٍ التحميل…' : 'Loading…'));
@@ -541,6 +596,7 @@
       }
       fillFacts(data, conv);
       fillBookForm(data, conv);
+      renderSpecialties(data);
     }).catch(function () {
       var msg = isAr
         ? 'تعذّر عرض القائمة الآن. اتصل بنا على 01040026961 أو أرسل طلب موعد وسيتواصل معك فريق الاستقبال.'
