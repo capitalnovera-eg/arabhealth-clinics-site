@@ -909,7 +909,7 @@
       var idx = conv === 'sunday0' ? native : (native === 0 ? 7 : native);
       var row = byIdx[idx];
       if (!row) continue;
-      dates.push({ date: dd, iso: isoDate(dd), idx: idx, native: native, from: row.from, to: row.to });
+      dates.push({ date: dd, iso: isoDate(dd), idx: idx, native: native, from: row.from, to: row.to, name: dateLabel(dd) });
     }
 
     if (dates.length) {
