@@ -675,7 +675,7 @@
       var grid = el('div', 'dp-grid');
       (isAr ? WD_AR : WD_EN).forEach(function (w) { grid.appendChild(el('span', 'dp-wd', w)); });
       var first = new Date(view.getFullYear(), view.getMonth(), 1);
-      var offset = isAr ? first.getDay() : ((first.getDay() + 6) % 7);   // Sat = 0 for Arabic, Mon = 0 for English
+      var offset = isAr ? ((first.getDay() + 1) % 7) : ((first.getDay() + 6) % 7);   // Sat = 0 for Arabic, Mon = 0 for English
       for (var i = 0; i < offset; i++) grid.appendChild(el('span', 'dp-pad'));
       var last = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
       for (var d = 1; d <= last; d++) {
