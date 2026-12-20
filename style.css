@@ -245,3 +245,6 @@ footer a:hover{color:#fff}
 .social .soc{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;line-height:0;transition:background .15s ease}
 .social .soc:hover,.social .soc:focus-visible{background:rgba(255,255,255,.24);color:#fff;text-decoration:none}
 .social .soc svg{width:18px;height:18px;display:block;fill:currentColor}
+
+/* academic grade beside a doctor's name; absent means no element at all */
+.doc-degree{display:inline-block;margin-inline-start:8px;padding:2px 9px;border-radius:999px;background:#EDF0FB;color:#233F99;font-size:12px;font-weight:700;vertical-align:middle;white-space:nowrap}
