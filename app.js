@@ -337,11 +337,14 @@
 
   function renderDoctors(host, data, conv, compact) {
     host.textContent = '';
-    var list = doctorsWithFallback(data);
+    // The system is the only source for who is on: a doctor it no longer lists is never shown,
+    // and the last published copy stands in only when the system could not be reached at all.
+    var live = doctorsOf(data);
+    var list = live.length ? live : [];
     if (!list.length) {
       host.appendChild(stateBox('empty', isAr
-        ? 'لا يوجد أطباء منشورون في النظام حاليًا. اتصل بنا لمعرفة المتاح.'
-        : 'No doctors are published in the system at the moment. Call us to check who is available.'));
+        ? 'الأطباء قيد التحديث.'
+        : 'Our doctors list is being updated.'));
       return;
     }
     var branches = branchesWithFallback(data);
@@ -630,6 +633,106 @@
     });
   }
 
+  /* ---------------- the date field: day/month/year in the page's own language ----------------
+     A native date input follows the visitor's device, so an Arabic page could show mm/dd/yyyy.
+     This draws the calendar itself: day/month/year, Arabic month names and Arabic-Indic digits
+     on an Arabic page, Latin digits on an English one, and the same calendar in both. */
+  var MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  var MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var WD_AR = ['سبت', 'أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة'];      // week starts Saturday
+  var WD_EN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];                 // week starts Monday
+
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function isoOf(d) { return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+  function displayOf(d) {
+    var s = d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
+    return isAr ? arDigits(s) : s;
+  }
+  function startOfToday() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+
+  function initDateField() {
+    var input = document.getElementById('day');
+    var pop = document.getElementById('date-pop');
+    var iso = document.getElementById('day-iso');
+    if (!input || !pop) return;
+    var today = startOfToday();
+    var view = new Date(today.getFullYear(), today.getMonth(), 1);
+    var chosen = null;
+
+    function paint() {
+      pop.textContent = '';
+      var head = el('div', 'dp-head');
+      var prev = el('button', 'dp-nav', isAr ? '›' : '‹');
+      var next = el('button', 'dp-nav', isAr ? '‹' : '›');
+      prev.type = 'button'; next.type = 'button';
+      prev.setAttribute('aria-label', isAr ? 'الشهر السابق' : 'Previous month');
+      next.setAttribute('aria-label', isAr ? 'الشهر التالي' : 'Next month');
+      var months = isAr ? MONTHS_AR : MONTHS_EN;
+      var title = el('div', 'dp-title', months[view.getMonth()] + ' ' + (isAr ? arDigits(view.getFullYear()) : view.getFullYear()));
+      head.appendChild(prev); head.appendChild(title); head.appendChild(next);
+      pop.appendChild(head);
+
+      var grid = el('div', 'dp-grid');
+      (isAr ? WD_AR : WD_EN).forEach(function (w) { grid.appendChild(el('span', 'dp-wd', w)); });
+      var first = new Date(view.getFullYear(), view.getMonth(), 1);
+      var offset = isAr ? first.getDay() : ((first.getDay() + 6) % 7);   // Sat = 0 for Arabic, Mon = 0 for English
+      for (var i = 0; i < offset; i++) grid.appendChild(el('span', 'dp-pad'));
+      var last = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+      for (var d = 1; d <= last; d++) {
+        (function (day) {
+          var date = new Date(view.getFullYear(), view.getMonth(), day);
+          var b = el('button', 'dp-day', isAr ? arDigits(day) : String(day));
+          b.type = 'button';
+          if (date < today) { b.disabled = true; b.className += ' off'; }
+          if (chosen && isoOf(date) === isoOf(chosen)) b.className += ' on';
+          else if (isoOf(date) === isoOf(today)) b.className += ' today';
+          b.addEventListener('click', function () {
+            chosen = date;
+            input.value = displayOf(date);
+            if (iso) iso.value = isoOf(date);
+            close();
+          });
+          grid.appendChild(b);
+        })(d);
+      }
+      pop.appendChild(grid);
+
+      var foot = el('div', 'dp-foot');
+      var clear = el('button', 'dp-clear', isAr ? 'مسح' : 'Clear');
+      clear.type = 'button';
+      clear.addEventListener('click', function () {
+        chosen = null; input.value = ''; if (iso) iso.value = ''; close();
+      });
+      foot.appendChild(clear);
+      pop.appendChild(foot);
+
+      prev.addEventListener('click', function () { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); paint(); });
+      next.addEventListener('click', function () { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); paint(); });
+    }
+
+    function open() {
+      if (chosen) view = new Date(chosen.getFullYear(), chosen.getMonth(), 1);
+      paint();
+      pop.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+      document.addEventListener('mousedown', outside, true);
+      document.addEventListener('keydown', onKey);
+    }
+    function close() {
+      pop.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+      document.removeEventListener('mousedown', outside, true);
+      document.removeEventListener('keydown', onKey);
+    }
+    function outside(e) { if (!pop.contains(e.target) && e.target !== input && !input.parentNode.contains(e.target)) close(); }
+    function onKey(e) { if (e.key === 'Escape') { close(); input.focus(); } }
+
+    input.addEventListener('click', open);
+    input.addEventListener('focus', open);
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  }
+  initDateField();
+
   /* ---------------- appointment request form ---------------- */
   var form = document.getElementById('booking-form');
   if (!form) return;
@@ -650,7 +753,9 @@
     };
     var specialty = form.specialty.value;
     var branch = form.branch ? form.branch.value : '';
-    var day = form.day.value;
+    var dayText = form.day.value;
+    var dayIso = (form['day-iso'] && form['day-iso'].value) || '';
+    var day = dayText;
     var slot = form.slot.value;
     var message = form.message.value.trim();
 
@@ -662,7 +767,7 @@
     if (message) parts.push((isAr ? 'ملاحظات: ' : 'Notes: ') + message);
 
     data.specialty = specialty;
-    data.preferred_date = day;
+    data.preferred_date = dayIso || '';
     data.notes = parts.join(' | ');
 
     btn.disabled = true;
