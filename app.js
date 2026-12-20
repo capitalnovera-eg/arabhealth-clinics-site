@@ -22,6 +22,21 @@
   var ENDPOINT = document.body.getAttribute('data-ah-directory') || '';
   // The clinic's own published facts, used only where the system returns nothing yet.
   var PUBS = window.AH_PUBLISHED || null;
+
+  // Show the published address and hours straight away, so the page never sits empty
+  // while the system answers; the system's own values replace them when they arrive.
+  function prefillPublished() {
+    if (!PUBS) return;
+    var fields = document.querySelectorAll('[data-ah-field]');
+    for (var i = 0; i < fields.length; i++) {
+      var f = fields[i], which = f.getAttribute('data-ah-field');
+      var v = '';
+      if (which === 'address') v = pick(val(PUBS.address_ar), val(PUBS.address_en));
+      if (which === 'hours') v = pick(val(PUBS.hours_ar), val(PUBS.hours_en));
+      if (v && !val(f.textContent).replace('…', '')) f.textContent = v;
+    }
+  }
+  prefillPublished();
   var TTL = 10 * 60 * 1000;
   var STALE = 24 * 60 * 60 * 1000;
   var CACHE_KEY = 'ah-directory-v1';
