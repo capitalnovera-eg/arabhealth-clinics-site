@@ -181,10 +181,15 @@
   // The clinic's English street address for the Maadi branch. The system's branch form can hold
   // the Arabic address in the English field too, so an English page shows this instead of Arabic.
   var ADDRESS_EN = 'Intersection of Street 154 and Street 105, Maadi, Cairo';
+  // Which branch that English address belongs to: the one the page was built with.
+  var PUB_BRANCH_ID = (PUBS && Array.isArray(PUBS.branches) && PUBS.branches.length === 1)
+    ? PUBS.branches[0].id : null;
   function branchAddress(b) {
     var ar = val(b.address_ar) || val(b.address);
     var en = val(b.address_en);
-    if (!isAr && (!en || hasArabic(en))) en = val(PUBS && PUBS.address_en) || ADDRESS_EN;
+    if (hasArabic(en)) en = '';
+    var mine = b.id === undefined || b.id === null || b.id === PUB_BRANCH_ID;
+    if (!isAr && !en && mine) en = val(PUBS && PUBS.address_en) || ADDRESS_EN;
     return pick(ar, en);
   }
   function hoursOf(b, conv) {
@@ -205,7 +210,11 @@
     // The system holds the Arabic address only today, so an English page falls back to the
     // clinic's own published English address rather than printing Arabic to an English reader.
     if (!val(out.address_ar) && !val(out.address)) out.address_ar = PUBS.address_ar;
-    if (!val(out.address_en) || hasArabic(out.address_en)) out.address_en = val(PUBS.address_en) || ADDRESS_EN;
+    if (!val(out.address_en) || hasArabic(out.address_en)) {
+      if (out.id === undefined || out.id === null || out.id === PUB_BRANCH_ID) {
+        out.address_en = val(PUBS.address_en) || ADDRESS_EN;
+      }
+    }
     if (!val(out.phone)) out.phone = PUBS.phone;
     var hasHours = (Array.isArray(out.hours) && out.hours.length) ||
       (out.hours_text && typeof out.hours_text === 'object' && (val(out.hours_text.ar) || val(out.hours_text.en))) ||
