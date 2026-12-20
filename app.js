@@ -191,10 +191,10 @@
       id: b.id, name_ar: b.name_ar, name_en: b.name_en, phone: b.phone, map_url: b.map_url,
       hours: b.hours, hours_text: b.hours_text, address_ar: b.address_ar, address_en: b.address_en, address: b.address
     };
-    if (!val(out.address_ar) && !val(out.address_en) && !val(out.address)) {
-      out.address_ar = PUBS.address_ar;
-      out.address_en = PUBS.address_en;
-    }
+    // The system holds the Arabic address only today, so an English page falls back to the
+    // clinic's own published English address rather than printing Arabic to an English reader.
+    if (!val(out.address_ar) && !val(out.address)) out.address_ar = PUBS.address_ar;
+    if (!val(out.address_en)) out.address_en = PUBS.address_en;
     if (!val(out.phone)) out.phone = PUBS.phone;
     var hasHours = (Array.isArray(out.hours) && out.hours.length) ||
       (out.hours_text && typeof out.hours_text === 'object' && (val(out.hours_text.ar) || val(out.hours_text.en))) ||
