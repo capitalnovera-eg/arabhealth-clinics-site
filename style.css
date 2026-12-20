@@ -353,10 +353,11 @@ footer a:hover{color:#fff}
 .dp-clear{border:0;background:none;color:#6B7793;font-size:13px;cursor:pointer;padding:4px 2px;font-family:inherit}
 
 /* ---------- home polish: one spacing scale, a deeper hero, a real facts card, weighty specialty cards ---------- */
-:root{--s1:8px;--s2:14px;--s3:22px;--s4:34px;--s5:56px;--s6:88px}
-.section{padding-block:var(--s6)}
+:root{--s1:8px;--s2:14px;--s3:22px;--s4:32px;--s5:52px;--s6:76px}
+.section{padding-block:72px}
 .section.tight{padding-block:var(--s5)}
 .section-head{margin-bottom:var(--s4)}
+.section-head h2{margin-bottom:0}
 .section-head h2{letter-spacing:-.2px}
 
 .hero{background:linear-gradient(140deg,#0F1B4C 0%,#1B2F7A 45%,#2B49AB 100%)}
@@ -378,7 +379,7 @@ footer a:hover{color:#fff}
 .fact .v a{color:var(--primary)}
 
 .grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
-a.spec-card{display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px 22px 20px;color:inherit;text-decoration:none;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+a.spec-card{display:flex;flex-direction:column;gap:12px;text-align:start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px 22px 20px;color:inherit;text-decoration:none;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
 a.spec-card:hover{transform:translateY(-3px);border-color:var(--primary-line);box-shadow:0 16px 34px rgba(16,28,64,.10)}
 .spec-ico{width:46px;height:46px;border-radius:13px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center}
 .spec-name{font-size:19px;font-weight:800;line-height:1.4;color:var(--ink)}
