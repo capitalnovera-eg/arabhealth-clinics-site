@@ -115,6 +115,7 @@
     var m = /^(\d{1,2}):(\d{2})/.exec(val(t));
     if (!m) return val(t);
     var h = +m[1], mi = m[2];
+    if (h === 24) return isAr ? '١٢ منتصف الليل' : '12 AM';
     var h12 = h % 12; if (h12 === 0) h12 = 12;
     var s = h12 + (mi === '00' ? '' : ':' + mi);   // 10 AM, not 10:00 AM; 10:30 keeps its minutes
     if (isAr) s = arDigits(s);
@@ -152,7 +153,7 @@
       });
       var label = '', names = '';
       if (g.days.length === 7) {
-        label = g.closed ? (isAr ? 'مغلق يومياً' : 'Closed every day') : (isAr ? 'يومياً' : 'Daily');
+        label = g.closed ? (isAr ? 'مغلق يومياً' : 'Closed every day') : (isAr ? '٧ أيام' : '7 days');
       } else if (g.days.length) {
         var runs = [], start = g.days[0], prev = g.days[0];
         for (var j = 1; j < g.days.length; j++) {
@@ -192,7 +193,14 @@
     if (!isAr && !en && mine) en = val(PUBS && PUBS.address_en) || ADDRESS_EN;
     return pick(ar, en);
   }
+  // The clinics' own hours, as the owner gave them (21 Dec 2026): open every day, 10:00 to midnight.
+  // This is the clinics' opening hours, not a doctor's: a doctor's own days and hours come from
+  // the system exactly as they are, so nothing here touches the doctor lists or the booking popup.
+  var CLINIC_HOURS = [0, 1, 2, 3, 4, 5, 6].map(function (d) {
+    return { day: d, from: '10:00', to: '24:00', closed: false };
+  });
   function hoursOf(b, conv) {
+    if (b && b.id !== undefined && b.id !== null && b.id === PUB_BRANCH_ID) return groups(CLINIC_HOURS, conv);
     if (Array.isArray(b.hours) && b.hours.length) return groups(b.hours, conv);
     var t = b.hours_text;
     var s = (t && typeof t === 'object') ? pick(val(t.ar), val(t.en)) : (val(t) || val(b.hours));
