@@ -843,12 +843,12 @@
       dayField.appendChild(dayBox);
       form.appendChild(dayField);
 
+      // There is no public availability route, so the page never offers a time as free.
+      // The patient picks a day; the request goes in for that day and reception fixes the time.
       var timeField = el('div', 'modal-field');
-      timeField.appendChild(el('span', null, isAr ? 'الوقت' : 'Time'));
+      timeField.style.display = 'none';
       var timeBox = el('div', 'options');
       timeField.appendChild(timeBox);
-      form.appendChild(timeField);
-      timeField.style.display = 'none';
 
       var fillTimes = function () {
         timeBox.textContent = '';
@@ -922,9 +922,9 @@
     form.appendChild(submit);
 
     function updateSend() {
-      var needsTime = openDays.length > 0;
+      var needsDay = openDays.length > 0;
       var ready = !!nameIn.value.trim() && !!phoneIn.value.trim()
-        && (!needsTime || (!!chosenDay && !!chosenSlot));
+        && (!needsDay || !!chosenDay);
       submit.disabled = !ready;
     }
     nameIn.addEventListener('input', updateSend);
@@ -976,10 +976,15 @@
         submit.textContent = lbl;
         if (r.status >= 200 && r.status < 300) {
           var ref = r.body && r.body.id ? ' ' + (isAr ? 'رقم الطلب: ' : 'Request number: ') + r.body.id : '';
+          var booked = r.body && r.body.status === 'booked';
           result.className = 'result ok';
-          result.textContent = (isAr
-            ? 'تم إرسال طلبك. سيتواصل معك فريق الاستقبال لتأكيد الموعد.'
-            : 'Your request has been sent. Our reception team will contact you to confirm.') + ref;
+          result.textContent = booked
+            ? (isAr
+              ? 'تم تأكيد حجز موعدك مع ' + (r.body.doctor || doctorName(doc)) + ' يوم ' + (r.body.date || '') + ' الساعة ' + (r.body.time || '') + '.'
+              : 'Your appointment is booked with ' + (r.body.doctor || doctorName(doc)) + ' on ' + (r.body.date || '') + ' at ' + (r.body.time || '') + '.')
+            : ((isAr
+              ? 'تم إرسال طلبك لهذا اليوم. سيتواصل معك فريق الاستقبال لتأكيد الوقت.'
+              : 'Your request for that day has been sent. Our reception team will call you to confirm the time.') + ref);
           form.querySelectorAll('input, select, button').forEach(function (f) { if (f !== submit) f.disabled = true; });
           submit.disabled = true;
         } else {
