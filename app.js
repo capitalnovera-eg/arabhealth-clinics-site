@@ -855,6 +855,13 @@
         chosenSlot = '';
         if (!chosenDay) return;
         var times = slotsBetween(chosenDay.from, chosenDay.to, 20);   // the system books in 20-minute slots
+        // today, do not offer a time that has already gone by: give the patient half an hour to arrive
+        var now = new Date();
+        var todayStr = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+        if (nextDateFor(chosenDay.idx, conv) === todayStr) {
+          var earliest = now.getHours() * 60 + now.getMinutes() + 30;
+          times = times.filter(function (t) { return (+t.slice(0, 2)) * 60 + (+t.slice(3, 5)) > earliest; });
+        }
         if (!times.length) { timeField.style.display = 'none'; return; }
         timeField.style.display = '';
 
@@ -938,11 +945,16 @@
       parts.push((isAr ? 'الفرع: ' : 'Branch: ') + branchSel.value);
       if (chosen) parts.push((isAr ? 'اليوم: ' : 'Day: ') + chosen.name);
       if (slot) parts.push((isAr ? 'الوقت: ' : 'Time: ') + slot);
+      // the portal books on doctor_id + pref_date + pref_time (H:i); the rest stays as the request text
+      var prefDate = chosen ? nextDateFor(chosen.idx, conv) : '';
       var payload = {
         name: nameIn.value.trim(),
         phone: phoneIn.value.trim(),
         specialty: spec || '',
-        preferred_date: chosen ? nextDateFor(chosen.idx, conv) : '',
+        doctor_id: doc.id,
+        pref_date: prefDate,
+        pref_time: slot || '',
+        preferred_date: prefDate,
         notes: parts.join(' | ')
       };
       if (!payload.name || !payload.phone) {
