@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=77c391dd">
+<link rel="stylesheet" href="style.css?v=f661bf90">
 </head>
 <body data-ah-directory="https://portal.arabhealthmedical.com/api/public/directory" data-ah-booking="https://portal.arabhealthmedical.com/api/public/appointment-requests">
 <script>window.AH_PUBLISHED={"updated_at": "2026-12-20T23:17:35+02:00", "weekday_convention": "0 = Sunday .. 6 = Saturday", "branches": [{"id": 1, "name_en": "Arab Health Clinics - Maadi", "phone": "01040026961", "hours": [{"day": 0, "from": "10:00", "to": "23:00", "closed": false}, {"day": 1, "from": "10:00", "to": "23:00", "closed": false}, {"day": 2, "from": "10:00", "to": "23:00", "closed": false}, {"day": 3, "from": "10:00", "to": "23:00", "closed": false}, {"day": 4, "from": "10:00", "to": "23:00", "closed": false}, {"day": 5, "from": "10:00", "to": "23:00", "closed": false}, {"day": 6, "from": "10:00", "to": "23:00", "closed": false}], "hours_text": {"en": "Daily · 10:00 AM - 11:00 PM"}, "map_url": null}], "doctors": [{"id": 3, "name_en": "Dr.Mohamed Fawzy AlSoda", "title_en": "Dr.Mohamed Fawzy AlSoda", "specialty_en": "Pediatrics & Neonatology", "degree_en": "Professor", "branch_id": 1, "photo": "https://portal.arabhealthmedical.com/api/public/doctors/3/photo", "bio_en": "Pediatric medicine consultant who previously served as Head of the General Organization for Teaching Hospitals and Institutes in Egypt. He also served as Assistant Minister of Health for Medical Education and Head of the Princess Fatma Academy for Medical Professional Education. His professional career includes experience in pediatrics, healthcare administration, and medical education development.", "hours": [{"day": 0, "day_en": "Sunday", "from": "17:00", "to": "23:00", "closed": false}, {"day": 1, "day_en": "Monday", "from": "17:00", "to": "23:00", "closed": false}, {"day": 2, "day_en": "Tuesday", "from": "17:00", "to": "23:00", "closed": false}, {"day": 3, "day_en": "Wednesday", "from": "17:00", "to": "23:00", "closed": false}, {"day": 4, "day_en": "Thursday", "from": "17:00", "to": "23:00", "closed": false}, {"day": 5, "day_en": "Friday", "from": null, "to": null, "closed": true}, {"day": 6, "day_en": "Saturday", "from": "17:00", "to": "23:00", "closed": false}], "hours_text": {"en": "Sunday 5:00 PM - 11:00 PM, Monday 5:00 PM - 11:00 PM, Tuesday 5:00 PM - 11:00 PM, Wednesday 5:00 PM - 11:00 PM, Thursday 5:00 PM - 11:00 PM, Saturday 5:00 PM - 11:00 PM"}, "schedule": [{"day": 0, "from": "17:00", "to": "23:00", "branch_id": 1}, {"day": 1, "from": "17:00", "to": "23:00", "branch_id": 1}, {"day": 2, "from": "17:00", "to": "23:00", "branch_id": 1}, {"day": 3, "from": "17:00", "to": "23:00", "branch_id": 1}, {"day": 4, "from": "17:00", "to": "23:00", "branch_id": 1}, {"day": 6, "from": "17:00", "to": "23:00", "branch_id": 1}]}], "specialties": [{"en": "Pediatrics & Neonatology"}]};</script>
@@ -42,7 +42,12 @@
         <div class="field"><label for="specialty">Specialty</label>
           <select id="specialty" name="specialty"><option value="">Not specified</option><option value="Pediatrics &amp; Neonatology">Pediatrics &amp; Neonatology</option></select></div>
         <div class="field"><label for="day">Preferred day (optional)</label>
-          <input id="day" name="day" type="date"></div>
+          <div class="datefield">
+            <input id="day" name="day" type="text" readonly inputmode="none" placeholder="dd/mm/yyyy" aria-haspopup="dialog" aria-expanded="false">
+            <input id="day-iso" name="day-iso" type="hidden">
+            <span class="date-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span>
+            <div class="date-pop" id="date-pop" hidden></div>
+          </div></div>
         <div class="field"><label for="slot">Preferred time (optional)</label>
           <select id="slot" name="slot"><option value="">Not specified</option>
             <option value="Morning (11 – 4)">Morning (11 – 4)</option>
@@ -90,7 +95,7 @@
       </div>
     </div>
   </div>
-  <script src="app.js?v=b2329dd4" defer></script>
+  <script src="app.js?v=2ce35085" defer></script>
 </footer>
 </body>
 </html>
