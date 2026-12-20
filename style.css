@@ -281,7 +281,7 @@ footer a:hover{color:#fff}
 /* clinic days, one per item, side by side and wrapping */
 .chips.days{display:flex;flex-wrap:wrap;gap:8px}
 .chips.days .chip{flex:0 0 auto}
-.chips.days .chip{padding:8px 14px}
+.chips.days .chip{flex-direction:column;align-items:flex-start;gap:0;padding:8px 14px}
 .chips.days .chip b{display:block;font-size:15px;color:#33405C}
 .chips.days .chip span{display:block;font-size:13.5px;color:#5A6785;margin-top:3px}
 @media (max-width:480px){.chips.days .chip{flex:1 1 calc(50% - 8px);min-width:0}}
