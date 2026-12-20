@@ -813,6 +813,55 @@
     });
 
     var chosenDay = null, chosenSlot = '';
+    var timeOffered = false;
+    var note = el('p', 'modal-note', isAr
+      ? 'اختر اليوم وسيتواصل معك فريق الاستقبال لتأكيد الوقت.'
+      : 'Pick a day and our reception team will call you to confirm the time.');
+
+    /* Availability comes from the clinic system, never from this page: a time is only shown
+       when the system says it is free. If that route cannot answer, the popup falls back to
+       the doctor's days alone and the booking goes in as a request for that day. */
+    var AVAIL = (function () {
+      var b = document.body.getAttribute('data-ah-booking') || '';
+      return b ? b.replace(/appointment-requests\/?$/, 'availability') : '';
+    })();
+    function fetchAvail(params) {
+      if (!AVAIL) return Promise.reject(new Error('no route'));
+      var q = [];
+      for (var k in params) if (params.hasOwnProperty(k)) q.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k]));
+      return fetch(AVAIL + '?' + q.join('&'), { headers: { Accept: 'application/json' }, mode: 'cors' })
+        .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+    }
+    function pickTimes(payload) {
+      if (!payload) return null;
+      var cands = [payload.times, payload.slots, payload.available_times, payload.free_times, payload.availability];
+      for (var i = 0; i < cands.length; i++) {
+        if (!Array.isArray(cands[i])) continue;
+        return cands[i].map(function (x) {
+          if (typeof x === 'string') return x.slice(0, 5);
+          if (!x) return '';
+          return val(x.time || x.slot || x.start || x.at).slice(0, 5);
+        }).filter(function (x) { return /^\d{2}:\d{2}$/.test(x); });
+      }
+      return null;
+    }
+    function pickDays(payload) {
+      if (!payload) return null;
+      var arr = payload.days || payload.week || payload.availability;
+      if (!Array.isArray(arr)) return null;
+      var out = {};
+      arr.forEach(function (d) {
+        if (!d) return;
+        var date = val(d.date || d.day_date || d.day);
+        if (!date) return;
+        var flag = d.available;
+        if (flag === undefined) flag = d.is_available;
+        if (flag === undefined) flag = d.open;
+        var free = d.free_count !== undefined ? d.free_count : (d.count !== undefined ? d.count : d.free);
+        out[date] = { available: flag === undefined ? true : !!flag, free: free };
+      });
+      return out;
+    }
 
     var dayBox = el('div', 'options');
     var dayButtons = [];
@@ -828,10 +877,11 @@
         } else {
           var match = null;
           for (var k = 0; k < openDays.length; k++) if (openDays[k].name === row.label) match = openDays[k];
+          b.__idx = match ? match.idx : null;
           b.addEventListener('click', function () {
             chosenDay = match;
             dayButtons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-            fillTimes();
+            loadTimes();
             updateSend();
           });
           dayButtons.push(b);
@@ -843,47 +893,56 @@
       dayField.appendChild(dayBox);
       form.appendChild(dayField);
 
-      // There is no public availability route, so the page never offers a time as free.
-      // The patient picks a day; the request goes in for that day and reception fixes the time.
       var timeField = el('div', 'modal-field');
-      timeField.style.display = 'none';
+      timeField.appendChild(el('span', null, isAr ? 'الوقت' : 'Time'));
       var timeBox = el('div', 'options');
       timeField.appendChild(timeBox);
+      form.appendChild(timeField);
+      timeField.style.display = 'none';
 
-      var fillTimes = function () {
+      // the system's free times for the chosen day, fresh every time the day changes
+      var loadTimes = function () {
         timeBox.textContent = '';
         chosenSlot = '';
-        if (!chosenDay) return;
-        var times = slotsBetween(chosenDay.from, chosenDay.to, 20);   // the system books in 20-minute slots
-        // today, do not offer a time that has already gone by: give the patient half an hour to arrive
-        var now = new Date();
-        var todayStr = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
-        if (nextDateFor(chosenDay.idx, conv) === todayStr) {
-          var earliest = now.getHours() * 60 + now.getMinutes() + 30;
-          times = times.filter(function (t) { return (+t.slice(0, 2)) * 60 + (+t.slice(3, 5)) > earliest; });
-        }
-        if (!times.length) { timeField.style.display = 'none'; return; }
+        timeOffered = false;
+        note.textContent = isAr
+          ? 'اختر اليوم وسيتواصل معك فريق الاستقبال لتأكيد الوقت.'
+          : 'Pick a day and our reception team will call you to confirm the time.';
+        timeField.style.display = 'none';
+        if (!chosenDay || chosenDay.idx === null) { updateSend(); return; }
+        var date = nextDateFor(chosenDay.idx, conv);
+        fetchAvail({ doctor_id: doc.id, date: date }).then(function (payload) {
+          var times = pickTimes(payload);
+          if (!times || !times.length) return;
+          drawTimes(times);
+        }).catch(function () { updateSend(); });
+      };
+
+      var drawTimes = function (times) {
+        timeBox.textContent = '';
+        chosenSlot = '';
+        timeOffered = true;
+        note.textContent = isAr
+          ? 'الوقت المعروض متاح فعلاً؛ يُؤكَّد الموعد بمجرد الإرسال.'
+          : 'The times shown are free right now; your appointment is confirmed as soon as you send it.';
         timeField.style.display = '';
-
-        // morning / afternoon / evening, so a long day is not a wall of times
         var buckets = [
-          { label: isAr ? 'صباحاً' : 'Morning', slots: times.filter(function (t) { return (+t.slice(0, 2)) < 12; }) },
-          { label: isAr ? 'بعد الظهر' : 'Afternoon', slots: times.filter(function (t) { var h = +t.slice(0, 2); return h >= 12 && h < 17; }) },
-          { label: isAr ? 'مساءً' : 'Evening', slots: times.filter(function (t) { return (+t.slice(0, 2)) >= 17; }) }
+          { label: isAr ? 'صباحاً' : 'Morning', slots: times.filter(function (x) { return (+x.slice(0, 2)) < 12; }) },
+          { label: isAr ? 'بعد الظهر' : 'Afternoon', slots: times.filter(function (x) { var h = +x.slice(0, 2); return h >= 12 && h < 17; }) },
+          { label: isAr ? 'مساءً' : 'Evening', slots: times.filter(function (x) { return (+x.slice(0, 2)) >= 17; }) }
         ].filter(function (b) { return b.slots.length; });
-
         var seg = el('div', 'seg');
         var list = el('div', 'options');
         var render = function (bucket, btn) {
           [].slice.call(seg.children).forEach(function (x) { x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'); });
           list.textContent = '';
           chosenSlot = '';
-          bucket.slots.forEach(function (t) {
-            var b = el('button', 'opt', time(t));
+          bucket.slots.forEach(function (x) {
+            var b = el('button', 'opt', time(x));
             b.type = 'button';
             b.addEventListener('click', function () {
-              chosenSlot = t;
-              [].slice.call(list.children).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+              chosenSlot = x;
+              [].slice.call(list.children).forEach(function (y) { y.setAttribute('aria-pressed', y === b ? 'true' : 'false'); });
               updateSend();
             });
             list.appendChild(b);
@@ -900,7 +959,24 @@
         timeBox.appendChild(seg);
         timeBox.appendChild(list);
       };
-      window.__ahFillTimes = fillTimes;
+
+      // on open, ask the system which of the doctor's days actually have a free slot
+      if (AVAIL) {
+        fetchAvail({ doctor_id: doc.id, week: 1 }).then(function (payload) {
+          var days = pickDays(payload);
+          if (!days) return;
+          dayButtons.forEach(function (b) {
+            if (b.__idx === null || b.__idx === undefined) return;
+            var info = days[nextDateFor(b.__idx, conv)];
+            if (!info) return;
+            if (!info.available) {
+              b.disabled = true;
+              b.classList.add('off');
+              b.setAttribute('aria-disabled', 'true');
+            }
+          });
+        }).catch(function () {});
+      }
     }
 
     var nameIn = el('input', null); nameIn.type = 'text'; nameIn.name = 'name'; nameIn.required = true;
@@ -911,9 +987,7 @@
     phoneIn.autocomplete = 'tel'; phoneIn.dir = 'ltr';
     form.appendChild(field(isAr ? 'رقم الموبايل' : 'Mobile number', phoneIn));
 
-    var note = el('p', 'modal-note', isAr
-      ? 'طلبك لا يؤكد الموعد تلقائيًا؛ يتصل بك فريق الاستقبال لتأكيد الوقت.'
-      : 'A request does not confirm the appointment; our reception team calls you to confirm the time.');
+    var note = el('p', 'modal-note', '');
     form.appendChild(note);
 
     var submit = el('button', 'btn btn-primary', isAr ? 'أرسل الطلب' : 'Send the request');
@@ -924,7 +998,8 @@
     function updateSend() {
       var needsDay = openDays.length > 0;
       var ready = !!nameIn.value.trim() && !!phoneIn.value.trim()
-        && (!needsDay || !!chosenDay);
+        && (!needsDay || !!chosenDay)
+        && (!timeOffered || !!chosenSlot);
       submit.disabled = !ready;
     }
     nameIn.addEventListener('input', updateSend);
