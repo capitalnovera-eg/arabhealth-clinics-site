@@ -870,19 +870,13 @@
       var out = {};
       arr.forEach(function (d) {
         if (!d) return;
-        var wd = d.weekday;
-        if (wd === undefined || wd === null) {
-          var dt = val(d.date || d.day_date || d.day);
-          if (!dt) return;
-          var parts = dt.split('-');
-          if (parts.length !== 3) return;
-          wd = new Date(+parts[0], +parts[1] - 1, +parts[2]).getDay();
-        }
+        var dt = val(d.date || d.day_date);
+        if (!dt) return;
         var flag = d.available;
         if (flag === undefined) flag = d.is_available;
         if (flag === undefined) flag = d.open;
         var free = d.free_count !== undefined ? d.free_count : (d.count !== undefined ? d.count : d.free);
-        out[+wd] = { available: flag === undefined ? true : !!flag, free: free };
+        out[dt] = { available: flag === undefined ? true : !!flag, free: free };
       });
       return out;
     }
@@ -993,8 +987,8 @@
           if (!days) return;
           dayButtons.forEach(function (b) {
             if (b.__idx === null || b.__idx === undefined) return;
-            var wd = conv === 'sunday0' ? b.__idx : (b.__idx === 7 ? 0 : b.__idx);
-            var info = days[wd];
+            // only a day inside the week the route answered for can be judged; a day beyond it stays open
+            var info = days[nextDateFor(b.__idx, conv)];
             if (!info) return;
             if (!info.available) {
               b.disabled = true;
