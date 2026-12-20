@@ -295,3 +295,8 @@ footer a:hover{color:#fff}
 .opt.off{opacity:.55;cursor:not-allowed;background:#F4F6FC}
 .opt.off b{color:#5A6785}
 @media (max-width:480px){.opt{flex:1 1 calc(33% - 8px);min-width:0;padding:8px 6px}}
+
+/* morning / afternoon / evening tabs inside the popup */
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.seg-btn{padding:6px 14px;border-radius:999px;border:1px solid #D6DCEE;background:#fff;color:#33405C;font:inherit;font-size:13px;cursor:pointer}
+.seg-btn[aria-pressed="true"]{background:#EDF0FB;border-color:#233F99;color:#233F99;font-weight:700}

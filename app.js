@@ -292,6 +292,23 @@
     return box;
   }
 
+  function initialOf(name) {
+    return name.replace(/^(ا\.|أ\.|د\.|Dr\.?)\s*/i, '').charAt(0) || 'د';
+  }
+  // The system can advertise a photo URL that does not answer; the card and the popup
+  // fall back to the initial rather than showing a broken image.
+  function addPhoto(host, src, name, cls) {
+    if (!val(src)) { host.appendChild(el('div', 'avatar', initialOf(name))); return; }
+    var img = el('img', cls || 'doc-photo');
+    img.src = src;
+    img.alt = name;
+    img.loading = 'lazy';
+    img.addEventListener('error', function () {
+      if (img.parentNode) img.parentNode.replaceChild(el('div', 'avatar', initialOf(name)), img);
+    });
+    host.appendChild(img);
+  }
+
   function renderDoctors(host, data, conv, compact) {
     host.textContent = '';
     var list = doctorsWithFallback(data);
@@ -306,16 +323,7 @@
     list.forEach(function (x) {
       var card = el('article', 'doc-card');
       var head = el('div', 'doc-head');
-      var photo = val(x.photo) || val(x.photo_url) || val(x.image);
-      if (photo) {
-        var img = el('img', 'doc-photo');
-        img.src = photo;
-        img.alt = doctorName(x);
-        img.loading = 'lazy';
-        head.appendChild(img);
-      } else {
-        head.appendChild(el('div', 'avatar', doctorName(x).replace(/^(ا\.|أ\.|د\.|Dr\.?)\s*/i, '').charAt(0) || 'د'));
-      }
+      addPhoto(head, val(x.photo) || val(x.photo_url) || val(x.image), doctorName(x), 'doc-photo');
       var info = el('div', 'doc-info');
       var h3 = el('h3', null, doctorName(x));
       var deg = doctorDegree(x);
@@ -626,14 +634,7 @@
     card.setAttribute('aria-modal', 'true');
 
     var head = el('div', 'modal-head');
-    var photo = val(doc.photo) || val(doc.photo_url) || val(doc.image);
-    if (photo) {
-      var img = el('img', 'modal-photo');
-      img.src = photo; img.alt = doctorName(doc);
-      head.appendChild(img);
-    } else {
-      head.appendChild(el('div', 'avatar', doctorName(doc).replace(/^(ا\.|أ\.|د\.|Dr\.?)\s*/i, '').charAt(0) || 'د'));
-    }
+    addPhoto(head, val(doc.photo) || val(doc.photo_url) || val(doc.image), doctorName(doc), 'modal-photo');
     var info = el('div', 'modal-info');
     var h = el('h2', null, doctorName(doc));
     var deg = doctorDegree(doc);
@@ -755,17 +756,43 @@
         chosenSlot = '';
         if (!chosenDay) return;
         var times = slotsBetween(chosenDay.from, chosenDay.to);
-        times.forEach(function (t) {
-          var b = el('button', 'opt', time(t));
-          b.type = 'button';
-          b.addEventListener('click', function () {
-            chosenSlot = t;
-            [].slice.call(timeBox.children).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-            updateSend();
+        if (!times.length) { timeField.style.display = 'none'; return; }
+        timeField.style.display = '';
+
+        // morning / afternoon / evening, so a long day is not a wall of times
+        var buckets = [
+          { label: isAr ? 'صباحاً' : 'Morning', slots: times.filter(function (t) { return (+t.slice(0, 2)) < 12; }) },
+          { label: isAr ? 'بعد الظهر' : 'Afternoon', slots: times.filter(function (t) { var h = +t.slice(0, 2); return h >= 12 && h < 17; }) },
+          { label: isAr ? 'مساءً' : 'Evening', slots: times.filter(function (t) { return (+t.slice(0, 2)) >= 17; }) }
+        ].filter(function (b) { return b.slots.length; });
+
+        var seg = el('div', 'seg');
+        var list = el('div', 'options');
+        var render = function (bucket, btn) {
+          [].slice.call(seg.children).forEach(function (x) { x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'); });
+          list.textContent = '';
+          chosenSlot = '';
+          bucket.slots.forEach(function (t) {
+            var b = el('button', 'opt', time(t));
+            b.type = 'button';
+            b.addEventListener('click', function () {
+              chosenSlot = t;
+              [].slice.call(list.children).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+              updateSend();
+            });
+            list.appendChild(b);
           });
-          timeBox.appendChild(b);
+          updateSend();
+        };
+        buckets.forEach(function (bucket, i) {
+          var tb = el('button', 'seg-btn', bucket.label);
+          tb.type = 'button';
+          tb.addEventListener('click', function () { render(bucket, tb); });
+          seg.appendChild(tb);
+          if (i === 0) render(bucket, tb);
         });
-        timeField.style.display = times.length ? '' : 'none';
+        timeBox.appendChild(seg);
+        timeBox.appendChild(list);
       };
       window.__ahFillTimes = fillTimes;
     }
