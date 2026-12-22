@@ -219,7 +219,9 @@
   function branchName(b) { return pick(val(b.name_ar) || val(b.name), val(b.name_en)); }
   // The clinic's English street address for the Maadi branch. The system's branch form can hold
   // the Arabic address in the English field too, so an English page shows this instead of Arabic.
-  var ADDRESS_EN = 'Intersection of Street 154 and Street 105, Maadi, Cairo';
+  // The English address, in the same two-line shape as the Arabic one.
+  var ADDRESS_EN_LINES = ['Arab Health Medical Hub', 'Intersection of Street 105 and Street 154, Opposite the Fire Station, Maadi, Cairo, Egypt.'];
+  var ADDRESS_EN = ADDRESS_EN_LINES.join('\n');
   // Which branch that English address belongs to: the one the page was built with.
   var PUB_BRANCH_ID = (PUBS && Array.isArray(PUBS.branches) && PUBS.branches.length === 1)
     ? PUBS.branches[0].id : null;
@@ -230,7 +232,7 @@
     var mine = b.id === undefined || b.id === null || b.id === PUB_BRANCH_ID;
     if (!isAr && !en && mine) en = val(PUBS && PUBS.address_en) || ADDRESS_EN;
     if (isAr) return ADDRESS_AR;
-    return pick(ar, en);
+    return ADDRESS_EN;
   }
   // The clinics' own hours, as the owner gave them (21 Dec 2026): open every day, 10:00 to midnight.
   // This is the clinics' opening hours, not a doctor's: a doctor's own days and hours come from
