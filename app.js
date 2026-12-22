@@ -261,24 +261,6 @@
   // a bio arrives as a string from the system and as a string in the published snapshot;
   // older copies held a list of paragraphs. Accept all three.
   function bioText(v) { return Array.isArray(v) ? v.join('\n\n') : val(v); }
-  // doctors, with the published doctor standing in only while the system has none
-  function doctorsWithFallback(data) {
-    var list = doctorsOf(data);
-    if (list.length || !PUBS || !PUBS.doctors || !PUBS.doctors.length) return list;
-    return PUBS.doctors.map(function (d, i) {
-      // Carry the whole published record through, not only the name: the photo, the degree,
-      // the clinic days and the branch are all in the snapshot and a card without them looks
-      // half-built when the system is unreachable.
-      var o = {};
-      for (var k in d) { if (Object.prototype.hasOwnProperty.call(d, k)) o[k] = d[k]; }
-      if (o.id === undefined || o.id === null || o.id === '') o.id = 'published-' + i;
-      if (!val(o.name)) o.name = val(d.name_ar) || val(d.name_en);
-      o.bio_ar = bioText(d.bio_ar);
-      o.bio_en = bioText(d.bio_en);
-      return o;
-    });
-  }
-
   function doctorsOf(d) {
     return (Array.isArray(d.doctors) ? d.doctors : []).filter(function (x) {
       return x && (val(x.name) || val(x.name_ar) || val(x.name_en));
@@ -337,6 +319,15 @@
   function stateBox(kind, message) {
     var box = el('div', 'state ' + kind);
     box.appendChild(el('p', null, message));
+    // Whoever lands here cannot see a doctor or a time, so give them the one thing that still
+    // works: the reception number the clinic publishes.
+    var line = el('p', 'state-contact');
+    line.appendChild(document.createTextNode(isAr ? 'للاستفسار وحجز المواعيد: ' : 'Reception and appointments: '));
+    var tel = el('a', null, PHONE);
+    tel.href = 'tel:' + PHONE;
+    tel.setAttribute('dir', 'ltr');
+    line.appendChild(tel);
+    box.appendChild(line);
     var row = el('div', 'state-actions');
     var call = el('a', 'btn btn-ghost', isAr ? 'اتصل بنا' : 'Call us');
     call.href = 'tel:' + PHONE;
@@ -366,13 +357,12 @@
 
   function renderDoctors(host, data, conv, compact) {
     host.textContent = '';
-    // The system is the only source for who is on: a doctor it no longer lists is never shown,
-    // and the last published copy stands in only when the system could not be reached at all.
-    var live = doctorsOf(data);
-    // A doctor the system no longer lists is never shown. The published copy stands in only
-    // when the system itself could not be reached, so the page does not claim the list is
-    // being updated when the truth is that the request failed.
-    var list = live.length ? live : (OFFLINE ? doctorsWithFallback(data) : []);
+    // The system is the only source for who is on. Nothing else may put a doctor on this page:
+    // not the published snapshot and not a saved copy, because neither can know that the clinic
+    // took a doctor off the roster. An empty list means an empty list.
+    // A saved copy can hold a doctor the clinic has since removed, so when the system did not
+    // answer we show no doctors at all rather than an old roster we cannot vouch for.
+    var list = OFFLINE ? [] : doctorsOf(data);
     if (!list.length) {
       host.appendChild(stateBox('empty', isAr
         ? 'الأطباء قيد التحديث.'
