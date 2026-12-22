@@ -402,3 +402,7 @@ html[dir=rtl] a.spec-card:hover .spec-sub svg{transform:translateX(-4px)}
   .fact + .fact::before{inset-inline-start:22px;inset-inline-end:22px;top:0;bottom:auto;width:auto;height:1px}
   .spec-name{font-size:18px}
 }
+
+/* two-line clinic address: name on the first line, street on the second */
+.fact .v[data-ah-field="address"],.branch-addr{white-space:pre-line}
+.foot-addr{margin-top:10px;font-size:14px;line-height:1.7;color:rgba(255,255,255,.82)}
