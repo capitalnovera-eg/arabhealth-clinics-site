@@ -407,3 +407,26 @@ html[dir=rtl] a.spec-card:hover .spec-sub svg{transform:translateX(-4px)}
 .fact .v[data-ah-field="address"],.fact .v[data-ah-field="hours"],.branch-addr{white-space:pre-line}
 .chip{white-space:pre-line}
 .foot-addr{margin-top:10px;font-size:14px;line-height:1.7;color:rgba(255,255,255,.82)}
+
+/* ---------- specialties as a text list, side by side ---------- */
+.spec-wrap{display:block}
+.spec-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 22px;border-top:1px solid var(--line)}
+.spec-list li{border-bottom:1px solid var(--line);min-width:0}
+a.spec-link{display:block;padding:13px 2px;color:var(--ink);font-weight:600;font-size:15.5px;line-height:1.5;text-decoration:none;overflow-wrap:anywhere}
+a.spec-link:hover{color:var(--primary);text-decoration:none}
+a.spec-link::after{content:"›";float:inline-end;color:var(--muted);font-weight:700}
+html[dir=rtl] a.spec-link::after{content:"‹"}
+@media (max-width:520px){.spec-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}a.spec-link{font-size:14.5px;padding:11px 0}}
+
+/* ---------- one specialty page ---------- */
+.crumbs{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin-bottom:10px;flex-wrap:wrap}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{opacity:.6}
+.spec-hero{padding-top:34px}
+.spec-hero h1{margin-bottom:10px}
+.spec-hero .lead{max-width:70ch;color:var(--text);font-size:17px}
+.spec-hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.btn-ghost{background:#fff;border:1px solid var(--primary-line);color:var(--primary)}
+.spec-book .book-strip{display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;background:var(--primary-soft);border:1px solid var(--primary-line);border-radius:16px;padding:22px 24px}
+.spec-book .book-strip h2{font-size:21px;margin-bottom:4px}
+.spec-book .book-strip p{margin:0;color:var(--text);max-width:60ch}
