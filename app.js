@@ -360,13 +360,18 @@
     // The system is the only source for who is on. Nothing else may put a doctor on this page:
     // not the published snapshot and not a saved copy, because neither can know that the clinic
     // took a doctor off the roster. An empty list means an empty list.
-    // A saved copy can hold a doctor the clinic has since removed, so when the system did not
-    // answer we show no doctors at all rather than an old roster we cannot vouch for.
-    var list = OFFLINE ? [] : doctorsOf(data);
+    // A saved copy can hold a doctor the clinic has since removed, so a doctor is only ever
+    // drawn from an answer the system gave in this page load. A cached paint shows the loading
+    // line, and an unreachable system shows the empty state with the reception number.
+    var list = (OFFLINE || FROM_CACHE) ? [] : doctorsOf(data);
     if (!list.length) {
-      host.appendChild(stateBox('empty', isAr
-        ? 'الأطباء قيد التحديث.'
-        : 'Our doctors list is being updated.'));
+      if (FROM_CACHE && !OFFLINE) {
+        host.appendChild(el('p', 'state loading', isAr ? 'جارٍ التحميل…' : 'Loading…'));
+      } else {
+        host.appendChild(stateBox('empty', isAr
+          ? 'الأطباء قيد التحديث.'
+          : 'Our doctors list is being updated.'));
+      }
       return;
     }
     var branches = branchesWithFallback(data);
@@ -705,8 +710,12 @@
       fetchLive().then(function (live) {
         writeCache(live);
         OFFLINE = false;
+        FROM_CACHE = false;
         if (snapshotId(live) !== snapshotId(data)) paint(live);
-      }).catch(function () {});
+      }).catch(function () {
+        // the cached copy could not be confirmed by the system: draw it as unreachable
+        FROM_CACHE = false; OFFLINE = true; paint(data);
+      });
     }).catch(function () {
       var msg = isAr
         ? 'تعذّر عرض القائمة الآن. اتصل بنا على 01040026961 أو أرسل طلب موعد وسيتواصل معك فريق الاستقبال.'
