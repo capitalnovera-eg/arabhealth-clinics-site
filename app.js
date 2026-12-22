@@ -808,7 +808,8 @@
 
   var regions = document.querySelectorAll('[data-ah-region]');
   var specHosts = document.querySelectorAll('[data-ah-specialty-lead],[data-ah-specialty-grid]');
-  if (ENDPOINT && (regions.length || specHosts.length || document.getElementById('booking-form'))) {
+  var onSpecPage = document.body.hasAttribute('data-ah-specialty-page');
+  if (ENDPOINT && (regions.length || specHosts.length || onSpecPage || document.getElementById('booking-form'))) {
     var conv = 'iso';
     for (var r = 0; r < regions.length; r++) {
       regions[r].appendChild(el('p', 'state loading', isAr ? 'جارٍ التحميل…' : 'Loading…'));
