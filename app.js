@@ -710,8 +710,10 @@
       fetchLive().then(function (live) {
         writeCache(live);
         OFFLINE = false;
+        // Repaint whatever came back: a cached paint deliberately shows no doctors, so the page
+        // must be redrawn from the system's answer even when the two look identical.
         FROM_CACHE = false;
-        if (snapshotId(live) !== snapshotId(data)) paint(live);
+        paint(live);
       }).catch(function () {
         // the cached copy could not be confirmed by the system: draw it as unreachable
         FROM_CACHE = false; OFFLINE = true; paint(data);
