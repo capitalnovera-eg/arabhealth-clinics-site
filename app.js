@@ -6,6 +6,11 @@
   // The clinic system still publishes the number this one replaced; the site shows the
   // current number wherever the system's copy of it is drawn.
   var PHONE_ALIASES = { '01040026961': PHONE };
+  // The address the clinics use on the site, in their own words: the complex name on the first
+  // line, the street address on the second. The system's copy of it is a single dashed line, so
+  // the Arabic pages show this text instead.
+  var ADDRESS_AR_LINES = ['مجمع اراب هيلث الطبي', 'تقاطع شارع ١٠٥ مع شارع ١٥٤ - امام المطافي. المعادي، القاهرة'];
+  var ADDRESS_AR = ADDRESS_AR_LINES.join('\n');
   function shownPhone(p) {
     var v = val(p);
     return PHONE_ALIASES[v] || v;
@@ -224,6 +229,7 @@
     if (hasArabic(en)) en = '';
     var mine = b.id === undefined || b.id === null || b.id === PUB_BRANCH_ID;
     if (!isAr && !en && mine) en = val(PUBS && PUBS.address_en) || ADDRESS_EN;
+    if (isAr) return ADDRESS_AR;
     return pick(ar, en);
   }
   // The clinics' own hours, as the owner gave them (21 Dec 2026): open every day, 10:00 to midnight.
@@ -458,7 +464,7 @@
       var addr = branchAddress(b);
       if (addr) {
         card.appendChild(el('div', 'branch-k', isAr ? 'العنوان' : 'Address'));
-        card.appendChild(el('p', null, addr));
+        card.appendChild(el('p', 'branch-addr', addr));
         var map = el('a', 'link-more', isAr ? 'افتح في خرائط جوجل' : 'Open in Google Maps');
         map.href = val(b.map_url) || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr));
         map.rel = 'noopener';
