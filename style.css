@@ -213,6 +213,8 @@ footer a:hover{color:#fff}
 .state p{margin:0;color:var(--text);font-size:15.5px}
 .state.loading p{color:var(--muted)}
 .state.err{border-color:#F3C7C9;background:#FFF7F7}
+.state-contact{margin-top:8px!important;font-size:15px;color:var(--muted)}
+.state-contact a{color:var(--brand, #1B2A6B);font-weight:700;text-decoration:none}
 .state-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .state-actions .btn{font-size:15px;padding:9px 16px}
 .doc-bio p{font-size:15px;color:var(--text);margin:0 0 8px}
