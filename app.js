@@ -65,6 +65,16 @@
   var DAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 
+
+  // A phone typed on an Arabic keyboard arrives in Arabic-Indic digits. Accept both sets and
+  // send Latin digits, so the same number reaches reception whichever keyboard the visitor used.
+  function latinDigits(str) {
+    return String(str == null ? '' : str)
+      .replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x06F0); })
+      .replace(/[\u066B\u066C]/g, '.')
+      .replace(/[^0-9+]/g, '');
+  }
   function arDigits(s) {
     return String(s).replace(/[0-9]/g, function (d) { return AR_DIGITS.charAt(+d); });
   }
@@ -975,7 +985,7 @@
 
     var data = {
       name: form.name.value.trim(),
-      phone: form.phone.value.trim()
+      phone: latinDigits(form.phone.value.trim())
     };
     var specialty = form.specialty.value;
     var branch = form.branch ? form.branch.value : '';
@@ -1389,7 +1399,7 @@
 
     function updateSend() {
       var needsDay = openDays.length > 0;
-      var ready = !!nameIn.value.trim() && !!phoneIn.value.trim()
+      var ready = !!nameIn.value.trim() && !!latinDigits(phoneIn.value.trim())
         && (!needsDay || !!chosenDay)
         && (!timeOffered || !!chosenSlot);
       submit.disabled = !ready;
@@ -1416,7 +1426,7 @@
       var prefDate = chosen && chosen.iso ? chosen.iso : '';
       var payload = {
         name: nameIn.value.trim(),
-        phone: phoneIn.value.trim(),
+        phone: latinDigits(phoneIn.value.trim()),
         specialty: spec || '',
         doctor_id: doc.id,
         pref_date: prefDate,
