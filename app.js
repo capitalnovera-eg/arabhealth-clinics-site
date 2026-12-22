@@ -376,7 +376,7 @@
     host.appendChild(img);
   }
 
-  function renderDoctors(host, data, conv, compact) {
+  function renderDoctors(host, data, conv, compact, filter) {
     host.textContent = '';
     // The system is the only source for who is on. Nothing else may put a doctor on this page:
     // not the published snapshot and not a saved copy, because neither can know that the clinic
@@ -384,7 +384,7 @@
     // A saved copy can hold a doctor the clinic has since removed, so a doctor is only ever
     // drawn from an answer the system gave in this page load. A cached paint shows the loading
     // line, and an unreachable system shows the empty state with the reception number.
-    var list = (OFFLINE || FROM_CACHE) ? [] : doctorsOf(data);
+    var list = (OFFLINE || FROM_CACHE) ? [] : doctorsOf(data).filter(filter || function () { return true; });
     if (!list.length) {
       if (FROM_CACHE && !OFFLINE) {
         host.appendChild(el('p', 'state loading', isAr ? 'جارٍ التحميل…' : 'Loading…'));
@@ -613,7 +613,7 @@
         en = val(s.en) || val(s.name_en) || ar;
       } else { ar = val(s); en = ar; }
       var name = isAr ? (ar || en) : (en || ar);
-      if (name) out.push({ name: name, ar: ar || en, en: en || ar });
+      if (name) out.push({ name: name, ar: ar || en, en: en || ar, raw: (s && typeof s === 'object') ? s : null });
     }
     return out;
   }
@@ -676,6 +676,26 @@
     return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + P[key] + '</svg>';
   }
 
+  // "Pediatrics & Neonatology" -> "pediatrics-and-neonatology": the address of its page
+  function specSlug(name) {
+    var s = String(name || '').toLowerCase().replace(/&/g, ' and ');
+    s = s.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return s || 'specialty';
+  }
+  function specHref(s) { return (isAr ? '/specialty/' : '/en-specialty/') + specSlug(s.en); }
+
+  function specListEl(list) {
+    var ul = el('ul', 'spec-list');
+    list.forEach(function (s) {
+      var li = el('li');
+      var a = el('a', 'spec-link', s.name);
+      a.href = specHref(s);
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+
   function renderSpecialties(data) {
     var list = specialtyList(data);
     var leads = document.querySelectorAll('[data-ah-specialty-lead]');
@@ -687,24 +707,102 @@
     var grids = document.querySelectorAll('[data-ah-specialty-grid]');
     for (var g = 0; g < grids.length; g++) {
       var grid = grids[g];
-      var max = parseInt(grid.getAttribute('data-ah-specialty-max'), 10) || 0;
-      var show = max > 0 ? list.slice(0, max) : list;
       grid.textContent = '';
-      for (var k = 0; k < show.length; k++) {
-        var a = el('a', 'spec-card');
-        a.href = (isAr ? 'book.html' : 'en-book.html') + '?specialty=' + encodeURIComponent(show[k].name);
-        var ico = el('span', 'spec-ico');
-        ico.innerHTML = specIcon(show[k].name);
-        a.appendChild(ico);
-        a.appendChild(el('span', 'spec-name', show[k].name));
-        var sub = el('span', 'spec-sub');
-        sub.appendChild(el('span', null, isAr ? 'طلب موعد' : 'Request an appointment'));
-        var chev = el('span', null);
-        chev.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M' + (isAr ? '15 6l-6 6 6 6' : '9 6l6 6-6 6') + '"/></svg>';
-        sub.appendChild(chev);
-        a.appendChild(sub);
-        grid.appendChild(a);
+      if (!list.length) continue;
+      grid.appendChild(specListEl(list));
+    }
+  }
+
+  /* ---------------- one page per specialty: its description, its doctors, its booking ----------
+     The address carries the specialty (/specialty/cardiology, /en-specialty/cardiology); the page
+     reads the whole list from the system and picks its own entry out of it. Nothing is baked in,
+     so a specialty the owner adds or removes in the system is right on the next page load. */
+  function specWanted() {
+    var attr = document.body.getAttribute('data-ah-spec-slug');
+    if (attr) return attr;
+    var m = String(location.pathname).match(/\/(?:en-)?specialty\/([^\/]+)\/?$/);
+    if (m) return decodeURIComponent(m[1]);
+    var q = new URLSearchParams(location.search);
+    return specSlug(q.get('s') || q.get('specialty') || '');
+  }
+  function specFind(list, want) {
+    for (var i = 0; i < list.length; i++) {
+      if (specSlug(list[i].en) === want || specSlug(list[i].ar) === want || specSlug(list[i].name) === want) return list[i];
+    }
+    return null;
+  }
+  function doctorInSpec(x, spec) {
+    var a = specSlug(spec.ar), b = specSlug(spec.en);
+    var cands = [doctorSpec(x), val(x.specialty_en), val(x.specialty_ar), val(x.specialty), val(x.specialty_name_en), val(x.specialty_name_ar)];
+    for (var i = 0; i < cands.length; i++) {
+      var c = specSlug(cands[i]);
+      if (c && (c === a || c === b)) return true;
+    }
+    return false;
+  }
+  function renderSpecialtyPage(data, conv) {
+    var list = specialtyList(data);
+    var want = specWanted();
+    var spec = specFind(list, want);
+    var docHost = document.querySelector('[data-ah-spec-doctors]');
+    var titleEl = document.querySelector('[data-ah-spec-title]');
+    var crumbEl = document.querySelector('[data-ah-spec-crumb]');
+    var descEl = document.querySelector('[data-ah-spec-desc]');
+    var leadEl = document.querySelector('[data-ah-spec-doclead]');
+    var books = document.querySelectorAll('[data-ah-spec-book]');
+
+    if (!spec) {
+      if (titleEl) titleEl.textContent = isAr ? 'تخصص غير منشور' : 'Specialty not published';
+      if (crumbEl) crumbEl.textContent = isAr ? 'غير متاح' : 'Not available';
+      if (descEl) descEl.textContent = isAr
+        ? 'هذا التخصص غير منشور في النظام الآن. راجع قائمة التخصصات.'
+        : 'This specialty is not published in the system right now. See the list of specialties.';
+      if (docHost) {
+        docHost.textContent = '';
+        docHost.appendChild(stateBox('empty', isAr
+          ? 'التخصصات قيد التحديث.'
+          : 'Our specialties list is being updated.'));
       }
+      for (var k = 0; k < books.length; k++) books[k].style.display = 'none';
+      return;
+    }
+
+    var name = spec.name;
+    document.title = name + ' | ' + (isAr ? 'عيادات أراب هيلث التخصصية' : 'Arab Health Specialized Clinics');
+    if (titleEl) titleEl.textContent = name;
+    if (crumbEl) crumbEl.textContent = name;
+    var can = document.querySelector('link[rel="canonical"]');
+    if (!can) { can = document.createElement('link'); can.rel = 'canonical'; document.head.appendChild(can); }
+    can.href = location.origin + (isAr ? '/specialty/' : '/en-specialty/') + specSlug(spec.en);
+    // the language switch stays on this specialty instead of dropping back to the list
+    var langLink = document.querySelector('.actions a.lang');
+    if (langLink) langLink.href = (isAr ? '/en-specialty/' : '/specialty/') + specSlug(spec.en);
+
+    // the system's own description when it publishes one; otherwise the clinic line, nothing invented
+    var raw = spec.raw || {};
+    var desc = isAr
+      ? (val(raw.description_ar) || val(raw.desc_ar) || val(raw.description))
+      : (val(raw.description_en) || val(raw.desc_en) || val(raw.description));
+    if (descEl) {
+      if (desc) descEl.textContent = desc;
+      else {
+        var b = branchesWithFallback(data)[0];
+        var where = b ? branchName(b) : (isAr ? 'عيادات أراب هيلث التخصصية' : 'Arab Health Specialized Clinics');
+        descEl.textContent = isAr ? 'قسم ' + name + ' في ' + where + '.' : name + ' at ' + where + '.';
+      }
+    }
+
+    if (docHost) {
+      var mine = doctorsOf(data).filter(function (x) { return doctorInSpec(x, spec); });
+      if (leadEl) {
+        leadEl.textContent = mine.length
+          ? (isAr ? 'أطباء هذا التخصص ومواعيد عياداتهم كما هي في النظام.' : 'The doctors in this specialty and their clinic days, as the system has them.')
+          : (isAr ? 'الأطباء المنشورون في هذا التخصص.' : 'The doctors published in this specialty.');
+      }
+      renderDoctors(docHost, data, conv, false, function (x) { return doctorInSpec(x, spec); });
+    }
+    for (var j = 0; j < books.length; j++) {
+      books[j].addEventListener('click', function () { openBookingForSpecialty(name, data, conv); });
     }
   }
 
@@ -727,6 +825,7 @@
       fillFacts(data, conv);
       fillBookForm(data, conv);
       renderSpecialties(data);
+      if (document.body.hasAttribute('data-ah-specialty-page')) renderSpecialtyPage(data, conv);
     };
     load().then(function (data) {
       paint(data);
@@ -752,6 +851,8 @@
         regions[i].textContent = '';
         regions[i].appendChild(stateBox('err', msg));
       }
+      var sh = document.querySelector('[data-ah-spec-doctors]');
+      if (sh) { sh.textContent = ''; sh.appendChild(stateBox('err', msg)); }
       var fields = document.querySelectorAll('[data-ah-field]');
       for (var j = 0; j < fields.length; j++) fields[j].textContent = isAr ? 'اتصل بنا' : 'Call us';
     });
@@ -968,8 +1069,12 @@
     return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   }
 
+  function openBookingForSpecialty(name, data, conv) {
+    openBooking({ __spec: name }, data, conv);
+  }
   function openBooking(doc, data, conv) {
     if (modal) return;
+    var specOnly = val(doc && doc.__spec);
     modalScrollY = window.scrollY || window.pageYOffset || 0;
 
     var overlay = el('div', 'modal');
@@ -978,10 +1083,10 @@
     card.setAttribute('aria-modal', 'true');
 
     var head = el('div', 'modal-head');
-    addPhoto(head, val(doc.photo) || val(doc.photo_url) || val(doc.image), doctorName(doc), 'modal-photo');
+    if (!specOnly) addPhoto(head, val(doc.photo) || val(doc.photo_url) || val(doc.image), doctorName(doc), 'modal-photo');
     var info = el('div', 'modal-info');
-    info.appendChild(el('h2', null, doctorName(doc)));
-    var spec = doctorSpec(doc);
+    info.appendChild(el('h2', null, specOnly || doctorName(doc)));
+    var spec = specOnly || doctorSpec(doc);
     var deg = doctorDegree(doc);
     if (spec || deg) {
       var tags = el('div', 'doc-tags');
@@ -1015,7 +1120,7 @@
     var hours = Array.isArray(doc.hours) ? doc.hours.filter(function (r) { return r && !r.closed && val(r.from); }) : [];
     var allHours = (Array.isArray(doc.schedule) && doc.schedule.length) ? doc.schedule : (Array.isArray(doc.hours) ? doc.hours : []);
     var openRows = dayRows(allHours, conv);
-    if (!openRows.length) {
+    if (!openRows.length && !specOnly) {
       body.appendChild(el('p', 'modal-note', isAr
         ? 'لم تُحدَّد أيام عيادة لهذا الطبيب بعد. أرسل طلبك وسيتواصل معك فريق الاستقبال لتحديد الموعد.'
         : 'Clinic days have not been set for this doctor yet. Send your request and our reception team will agree a time with you.'));
@@ -1301,7 +1406,7 @@
       var chosen = chosenDay;
       var slot = chosenSlot;
       var parts = [];
-      parts.push((isAr ? 'الطبيب: ' : 'Doctor: ') + doctorName(doc));
+      if (!specOnly) parts.push((isAr ? 'الطبيب: ' : 'Doctor: ') + doctorName(doc));
       if (spec) parts.push((isAr ? 'التخصص: ' : 'Specialty: ') + spec);
       parts.push((isAr ? 'الفرع: ' : 'Branch: ') + branchSel.value);
       if (chosen) parts.push((isAr ? 'اليوم: ' : 'Day: ') + chosen.name);
