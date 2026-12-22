@@ -2,7 +2,14 @@
 (function () {
   'use strict';
   var isAr = document.documentElement.lang === 'ar';
-  var PHONE = '01040026961';
+  var PHONE = '01113201204';
+  // The clinic system still publishes the number this one replaced; the site shows the
+  // current number wherever the system's copy of it is drawn.
+  var PHONE_ALIASES = { '01040026961': PHONE };
+  function shownPhone(p) {
+    var v = val(p);
+    return PHONE_ALIASES[v] || v;
+  }
 
   /* ---------------- menu ---------------- */
   var toggle = document.querySelector('.menu-toggle');
@@ -462,7 +469,7 @@
         card.appendChild(el('div', 'branch-k', isAr ? 'مواعيد العمل' : 'Opening hours'));
         card.appendChild(chips(hrs, 'chips sched'));
       }
-      var phone = val(b.phone) || val(b.phone_number);
+      var phone = shownPhone(val(b.phone) || val(b.phone_number));
       if (phone) {
         card.appendChild(el('div', 'branch-k', isAr ? 'الهاتف' : 'Phone'));
         var tel = el('a', null, phone);   // numbers stay in Western digits in both languages
@@ -720,8 +727,8 @@
       });
     }).catch(function () {
       var msg = isAr
-        ? 'تعذّر عرض القائمة الآن. اتصل بنا على 01040026961 أو أرسل طلب موعد وسيتواصل معك فريق الاستقبال.'
-        : 'We could not show this list right now. Call us on 01040026961, or send an appointment request and our reception team will contact you.';
+        ? 'تعذّر عرض القائمة الآن. اتصل بنا على 01113201204 أو أرسل طلب موعد وسيتواصل معك فريق الاستقبال.'
+        : 'We could not show this list right now. Call us on 01113201204, or send an appointment request and our reception team will contact you.';
       for (var i = 0; i < regions.length; i++) {
         regions[i].textContent = '';
         regions[i].appendChild(stateBox('err', msg));
@@ -896,8 +903,8 @@
     }).catch(function () {
       if (err) {
         err.textContent = isAr
-          ? 'تعذّر إرسال الطلب. راجع الاسم ورقم الموبايل وحاول مرة أخرى، أو اتصل بنا على 01040026961.'
-          : 'The request could not be sent. Check the name and mobile number and try again, or call us on 01040026961.';
+          ? 'تعذّر إرسال الطلب. راجع الاسم ورقم الموبايل وحاول مرة أخرى، أو اتصل بنا على 01113201204.'
+          : 'The request could not be sent. Check the name and mobile number and try again, or call us on 01113201204.';
         err.className = 'result err';
       }
     }).then(function () {
@@ -1325,16 +1332,16 @@
         } else {
           result.className = 'result err';
           result.textContent = isAr
-            ? 'تعذّر إرسال الطلب. اتصل بنا على 01040026961.'
-            : 'We could not send the request. Call us on 01040026961.';
+            ? 'تعذّر إرسال الطلب. اتصل بنا على 01113201204.'
+            : 'We could not send the request. Call us on 01113201204.';
         }
       }).catch(function () {
         submit.disabled = false;
         submit.textContent = lbl;
         result.className = 'result err';
         result.textContent = isAr
-          ? 'تعذّر إرسال الطلب. اتصل بنا على 01040026961.'
-          : 'We could not send the request. Call us on 01040026961.';
+          ? 'تعذّر إرسال الطلب. اتصل بنا على 01113201204.'
+          : 'We could not send the request. Call us on 01113201204.';
       });
     });
 
