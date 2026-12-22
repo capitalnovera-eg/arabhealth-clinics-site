@@ -430,3 +430,9 @@ html[dir=rtl] a.spec-link::after{content:"‹"}
 .spec-book .book-strip{display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;background:var(--primary-soft);border:1px solid var(--primary-line);border-radius:16px;padding:22px 24px}
 .spec-book .book-strip h2{font-size:21px;margin-bottom:4px}
 .spec-book .book-strip p{margin:0;color:var(--text);max-width:60ch}
+
+/* opening hours in the branch card: the weekday lines, then the hours on their own line */
+.chips.sched:not(.days) .chip{display:block;text-align:start}
+.chips.sched:not(.days) .chip b{display:block}
+.chips.sched:not(.days) .chip>span{display:block;margin-top:4px}
+.chips.sched:not(.days) .chip>br{display:none}
