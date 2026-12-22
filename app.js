@@ -466,7 +466,8 @@
         card.appendChild(el('div', 'branch-k', isAr ? 'العنوان' : 'Address'));
         card.appendChild(el('p', 'branch-addr', addr));
         var map = el('a', 'link-more', isAr ? 'افتح في خرائط جوجل' : 'Open in Google Maps');
-        map.href = val(b.map_url) || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr));
+        // the address is two lines on the page; a maps query wants one
+        map.href = val(b.map_url) || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr.replace(/\n+/g, ' ')));
         map.rel = 'noopener';
         card.appendChild(map);
       }
