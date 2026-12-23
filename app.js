@@ -613,6 +613,15 @@
   /* ---------------- specialties: the list and its count, straight from the system ----------------
      The pages carry a baked copy of the list so they read correctly without JavaScript; when the
      system answers, the list and the sentence above it follow the system's own specialties. */
+  /* Specialties the clinic asked to take off the site (23 Dec 2026), by their English slug,
+     which is the same slug their page address uses. The clinic system still publishes them;
+     this is the site-side removal until the system's own list is edited. */
+  var SPEC_HIDDEN = {
+    'ophthalmology': 1, 'anesthesia': 1, 'endodontics': 1, 'audiology': 1,
+    'clinical-pathology': 1, 'physical-medicine-and-rehabilitation': 1,
+    'diagnostic-radiology': 1, 'general-dentistry': 1,
+    'fixed-prosthodontics': 1, 'removable-prosthodontics': 1
+  };
   function specialtyList(data) {
     var raw = (data && Array.isArray(data.specialties)) ? data.specialties : [];
     var out = [];
@@ -623,7 +632,7 @@
         en = val(s.en) || val(s.name_en) || ar;
       } else { ar = val(s); en = ar; }
       var name = isAr ? (ar || en) : (en || ar);
-      if (name) out.push({ name: name, ar: ar || en, en: en || ar, raw: (s && typeof s === 'object') ? s : null });
+      if (name && !SPEC_HIDDEN[specSlug(en || ar)]) out.push({ name: name, ar: ar || en, en: en || ar, raw: (s && typeof s === 'object') ? s : null });
     }
     return out;
   }
