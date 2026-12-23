@@ -617,15 +617,30 @@
      which is the same slug their page address uses. The clinic system still publishes them;
      this is the site-side removal until the system's own list is edited. */
   var SPEC_HIDDEN = {
-    'ophthalmology': 1, 'anesthesia': 1, 'endodontics': 1, 'audiology': 1,
-    'clinical-pathology': 1, 'physical-medicine-and-rehabilitation': 1,
-    'diagnostic-radiology': 1, 'general-dentistry': 1,
-    'fixed-prosthodontics': 1, 'removable-prosthodontics': 1,
-    // 23 Dec, second pass: nothing dental and nothing radiology stays
-    'orthodontics': 1, 'oral-and-maxillofacial-surgery': 1, 'cosmetic-dentistry': 1,
-    'pediatric-dentistry': 1, 'periodontics': 1, 'restorative-dentistry': 1,
-    'implantology': 1, 'dental-radiology': 1
+    'ophthalmology': 1,
+    'anesthesia': 1,
+    'clinical-pathology': 1,
+    'physical-medicine-and-rehabilitation': 1,
+    'diagnostic-radiology': 1,
+    'neurosurgery': 1,
+    'vascular-surgery': 1,
+    'cardiothoracic-surgery': 1,
+    'plastic-surgery': 1,
+    'endodontics': 1,
+    'orthodontics': 1,
+    'oral-and-maxillofacial-surgery': 1,
+    'fixed-prosthodontics': 1,
+    'removable-prosthodontics': 1,
+    'cosmetic-dentistry': 1,
+    'pediatric-dentistry': 1,
+    'periodontics': 1,
+    'restorative-dentistry': 1,
+    'implantology': 1,
+    'dental-radiology': 1,
+    'audiology': 1
   };
+  /* one dental entry only: the system calls it «أسنان عام»; the owner asked for «أسنان» */
+  var SPEC_LABEL = { 'general-dentistry': { ar: 'أسنان', en: 'Dentistry' } };
   function specialtyList(data) {
     var raw = (data && Array.isArray(data.specialties)) ? data.specialties : [];
     var out = [];
@@ -636,7 +651,9 @@
         en = val(s.en) || val(s.name_en) || ar;
       } else { ar = val(s); en = ar; }
       var name = isAr ? (ar || en) : (en || ar);
-      if (name && !SPEC_HIDDEN[specSlug(en || ar)]) out.push({ name: name, ar: ar || en, en: en || ar, raw: (s && typeof s === 'object') ? s : null });
+      var sk = specSlug(en || ar), lb = SPEC_LABEL[sk];
+      if (lb) { ar = lb.ar; en = lb.en; name = isAr ? ar : en; }
+      if (name && !SPEC_HIDDEN[sk]) out.push({ name: name, ar: ar || en, en: en || ar, slug: sk, raw: (s && typeof s === 'object') ? s : null });
     }
     return out;
   }
