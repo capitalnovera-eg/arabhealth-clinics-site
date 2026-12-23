@@ -620,7 +620,11 @@
     'ophthalmology': 1, 'anesthesia': 1, 'endodontics': 1, 'audiology': 1,
     'clinical-pathology': 1, 'physical-medicine-and-rehabilitation': 1,
     'diagnostic-radiology': 1, 'general-dentistry': 1,
-    'fixed-prosthodontics': 1, 'removable-prosthodontics': 1
+    'fixed-prosthodontics': 1, 'removable-prosthodontics': 1,
+    // 23 Dec, second pass: nothing dental and nothing radiology stays
+    'orthodontics': 1, 'oral-and-maxillofacial-surgery': 1, 'cosmetic-dentistry': 1,
+    'pediatric-dentistry': 1, 'periodontics': 1, 'restorative-dentistry': 1,
+    'implantology': 1, 'dental-radiology': 1
   };
   function specialtyList(data) {
     var raw = (data && Array.isArray(data.specialties)) ? data.specialties : [];
