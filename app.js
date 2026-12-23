@@ -722,7 +722,7 @@
     s = s.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
     return s || 'specialty';
   }
-  function specHref(s) { return (isAr ? '/specialty/' : '/en-specialty/') + specSlug(s.en); }
+  function specHref(s) { return (isAr ? '/specialty/' : '/en-specialty/') + (s && s.slug ? s.slug : specSlug(s && s.en)); }
 
   function specListEl(list) {
     var ul = el('ul', 'spec-list');
@@ -767,7 +767,7 @@
   }
   function specFind(list, want) {
     for (var i = 0; i < list.length; i++) {
-      if (specSlug(list[i].en) === want || specSlug(list[i].ar) === want || specSlug(list[i].name) === want) return list[i];
+      if (list[i].slug === want || specSlug(list[i].en) === want || specSlug(list[i].ar) === want || specSlug(list[i].name) === want) return list[i];
     }
     return null;
   }
